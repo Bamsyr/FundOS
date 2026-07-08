@@ -3,18 +3,18 @@
  * Source of truth: FRONTEND_DESIGN_SYSTEM.md § Responsive Breakpoints
  */
 export const breakpoints = {
-  mobile:  320,
-  tablet:  768,
+  mobile: 320,
+  tablet: 768,
   desktop: 1024,
-  large:   1440,
-} as const
+  large: 1440,
+} as const;
 
 export const breakpointPx = {
-  mobile:  '320px',
-  tablet:  '768px',
+  mobile: '320px',
+  tablet: '768px',
   desktop: '1024px',
-  large:   '1440px',
-} as const
+  large: '1440px',
+} as const;
 
 /**
  * Responsive layout rules per breakpoint
@@ -48,4 +48,4 @@ export const layoutRules = {
     sidebar: 'fixed 264px',
     fontScale: 'standard',
   },
-} as const
+} as const;

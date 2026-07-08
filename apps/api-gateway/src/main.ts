@@ -1,7 +1,7 @@
-import Fastify from 'fastify';
 import { authMiddleware } from '@fundos/auth';
 import { TOPICS } from '@fundos/events';
 import { PubSub } from '@google-cloud/pubsub';
+import Fastify from 'fastify';
 
 const fastify = Fastify({
   logger: true,
@@ -29,9 +29,12 @@ export function broadcastAll(event: string, data: any) {
 async function setupPubSub() {
   const subscriptionName = 'api-gateway-sse-sub';
   // Note: in production, this subscription should already exist
-  const [subscription] = await pubsub.topic(TOPICS.CONFIDENCE_UPDATED).createSubscription(subscriptionName).catch(() => pubsub.subscription(subscriptionName).get());
+  const [subscription] = await pubsub
+    .topic(TOPICS.CONFIDENCE_UPDATED)
+    .createSubscription(subscriptionName)
+    .catch(() => pubsub.subscription(subscriptionName).get());
 
-  subscription.on('message', message => {
+  subscription.on('message', (message) => {
     const data = JSON.parse(message.data.toString());
     broadcastAll('confidence_updated', data);
     message.ack();
@@ -46,9 +49,9 @@ fastify.get('/health', async () => {
     uptime: process.uptime(),
     deps: {
       pubsub: 'ok',
-      auth: 'ok'
+      auth: 'ok',
     },
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   };
 });
 
@@ -94,9 +97,10 @@ fastify.all('/agents/:agentName/*', { preHandler: [authMiddleware] }, async (req
 
 const start = async () => {
   try {
-    await fastify.listen({ port: 8080, host: '0.0.0.0' });
-    console.log('API Gateway listening on port 8080');
-    setupPubSub().catch(err => console.error('Failed to setup Pub/Sub:', err));
+    const port = Number(process.env.PORT) || 8080;
+    await fastify.listen({ port, host: '0.0.0.0' });
+    console.log(`API Gateway listening on port ${port}`);
+    setupPubSub().catch((err) => console.error('Failed to setup Pub/Sub:', err));
   } catch (err) {
     fastify.log.error(err);
     process.exit(1);

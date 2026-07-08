@@ -5,40 +5,40 @@
  * Horizontal card variant for Discover list view.
  * Used in: Discover page, Dashboard signal feed
  */
-import * as React from 'react'
-import { cn } from '../../lib/utils'
-import { Badge } from '../primitives/Badge/Badge'
-import { ConfidenceBadge, type ConfidenceLevel } from '../primitives/Badge/Badge'
-import { Button } from '../primitives/Button/Button'
+import type * as React from 'react';
+import { cn } from '../../../lib/utils';
+import { Badge } from '../../primitives/Badge/Badge';
+import { ConfidenceBadge, type ConfidenceLevel } from '../../primitives/Badge/Badge';
+import { Button } from '../../primitives/Button/Button';
 
 export interface DealCardProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Project metadata */
-  name: string
-  tagline: string
-  sector: string
-  country: string
-  stage: string
+  name: string;
+  tagline: string;
+  sector: string;
+  country: string;
+  stage: string;
 
   /** Confidence */
-  confidenceScore: number
-  confidenceLevel: ConfidenceLevel
+  confidenceScore: number;
+  confidenceLevel: ConfidenceLevel;
 
   /** Funding */
-  fundingProgress: number  // 0–100
-  amountBand?: string      // e.g. '50k–200k'
-  currency?: string
+  fundingProgress: number; // 0–100
+  amountBand?: string; // e.g. '50k–200k'
+  currency?: string;
 
   /** Badges */
-  hasLead?: boolean
-  isVerified?: boolean
-  rail?: 'fiat' | 'stablecoin' | 'tokenized'
+  hasLead?: boolean;
+  isVerified?: boolean;
+  rail?: 'fiat' | 'stablecoin' | 'tokenized';
 
   /** AI summary (2 lines max) */
-  aiSummary?: string
+  aiSummary?: string;
 
-  onView?: () => void
-  onTrack?: () => void
-  loading?: boolean
+  onView?: () => void;
+  onTrack?: () => void;
+  loading?: boolean;
 }
 
 export function DealCard({
@@ -64,14 +64,19 @@ export function DealCard({
 }: DealCardProps) {
   if (loading) {
     return (
-      <div className={cn('rounded-xl border border-[--color-border] bg-[--color-surface] p-5 shadow-xs', className)}>
+      <div
+        className={cn(
+          'rounded-xl border border-[--color-border] bg-[--color-surface] p-5 shadow-xs',
+          className,
+        )}
+      >
         <div className="animate-pulse space-y-3">
           <div className="h-5 w-48 rounded-md bg-[--color-surface-3]" />
           <div className="h-3 w-full rounded-md bg-[--color-surface-3]" />
           <div className="h-3 w-3/4 rounded-md bg-[--color-surface-3]" />
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -81,9 +86,9 @@ export function DealCard({
         'rounded-xl border border-[--color-border] bg-[--color-surface] p-5',
         'shadow-xs hover:shadow-md hover:border-[--color-border-2]',
         'transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]',
-        confidenceLevel === 'high'   && 'hover:border-[--color-confidence-high]/30',
+        confidenceLevel === 'high' && 'hover:border-[--color-confidence-high]/30',
         confidenceLevel === 'medium' && 'hover:border-[--color-confidence-medium]/30',
-        className
+        className,
       )}
       {...props}
     >
@@ -102,7 +107,10 @@ export function DealCard({
           <span>·</span>
           <span>{stage}</span>
           {rail && (
-            <><span>·</span><span className="capitalize">{rail}</span></>
+            <>
+              <span>·</span>
+              <span className="capitalize">{rail}</span>
+            </>
           )}
         </div>
       </div>
@@ -112,30 +120,38 @@ export function DealCard({
         <ConfidenceBadge level={confidenceLevel} score={confidenceScore} showScore />
         <FundingProgress value={fundingProgress} />
         {amountBand && (
-          <span className="text-xs text-[--color-text-tertiary]">{currency || ''} {amountBand}</span>
+          <span className="text-xs text-[--color-text-tertiary]">
+            {currency || ''} {amountBand}
+          </span>
         )}
       </div>
 
       {/* Right: AI summary + CTAs */}
       <div className="flex flex-col gap-3 sm:items-end min-w-[140px]">
         {aiSummary && (
-          <p className="text-xs text-[--color-text-tertiary] line-clamp-2 text-right">{aiSummary}</p>
+          <p className="text-xs text-[--color-text-tertiary] line-clamp-2 text-right">
+            {aiSummary}
+          </p>
         )}
         <div className="flex gap-2">
           {onTrack && (
-            <Button variant="ghost" size="sm" onClick={onTrack}>Track</Button>
+            <Button variant="ghost" size="sm" onClick={onTrack}>
+              Track
+            </Button>
           )}
           {onView && (
-            <Button variant="secondary" size="sm" onClick={onView}>View deal</Button>
+            <Button variant="secondary" size="sm" onClick={onView}>
+              View deal
+            </Button>
           )}
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 function FundingProgress({ value }: { value: number }) {
-  const pct = Math.min(Math.max(value, 0), 100)
+  const pct = Math.min(Math.max(value, 0), 100);
   return (
     <div className="w-full">
       <div className="flex justify-between text-xs text-[--color-text-tertiary] mb-0.5">
@@ -153,5 +169,5 @@ function FundingProgress({ value }: { value: number }) {
         />
       </div>
     </div>
-  )
+  );
 }

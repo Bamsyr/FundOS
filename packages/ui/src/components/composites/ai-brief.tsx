@@ -4,23 +4,23 @@
  *
  * Layout: 60% greeting + summary + CTAs | 40% stats + confidence ring
  */
-import * as React from 'react'
-import { cn } from '../lib/cn'
-import { Button } from '../primitives/button'
-import { ConfidenceMeter } from './confidence-meter'
+import type * as React from 'react';
+import { cn } from '../../lib/utils';
+import { Button } from '../primitives/button';
+import { ConfidenceMeter } from './confidence-meter';
 
 export interface AiBriefStat {
-  label: string
-  value: string
+  label: string;
+  value: string;
 }
 
 export interface AiBriefProps extends React.HTMLAttributes<HTMLDivElement> {
-  userName: string
-  summary: string
-  primaryCta?: { label: string; onClick: () => void }
-  secondaryCta?: { label: string; onClick: () => void }
-  stats: [AiBriefStat, AiBriefStat, AiBriefStat]
-  confidenceScore: number
+  userName: string;
+  summary: string;
+  primaryCta?: { label: string; onClick: () => void };
+  secondaryCta?: { label: string; onClick: () => void };
+  stats: [AiBriefStat, AiBriefStat, AiBriefStat];
+  confidenceScore: number;
 }
 
 export const AiBrief: React.FC<AiBriefProps> = ({
@@ -38,7 +38,7 @@ export const AiBrief: React.FC<AiBriefProps> = ({
       'rounded-lg p-8 flex gap-8 items-center',
       'bg-[rgba(15,118,110,0.03)] border border-border-default',
       'min-h-[240px]',
-      className
+      className,
     )}
     aria-label="AI Brief"
     {...props}
@@ -46,9 +46,7 @@ export const AiBrief: React.FC<AiBriefProps> = ({
     {/* Left — 60% */}
     <div className="flex-1 flex flex-col gap-4 min-w-0">
       <div>
-        <h1 className="text-2xl font-semibold text-text-primary">
-          Good morning, {userName}
-        </h1>
+        <h1 className="text-2xl font-semibold text-text-primary">Good morning, {userName}</h1>
         <p className="mt-1 text-base text-text-secondary max-w-lg">{summary}</p>
       </div>
       <div className="flex gap-3 flex-wrap">
@@ -78,4 +76,4 @@ export const AiBrief: React.FC<AiBriefProps> = ({
       <ConfidenceMeter score={confidenceScore} size={120} strokeWidth={7} />
     </div>
   </section>
-)
+);

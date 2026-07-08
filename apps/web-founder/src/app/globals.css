@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   FundOS — "Glass Aurora" theme (Founder portal)
+   Light futurism · Sora type · teal→violet signature gradient
+   ============================================================ */
+
+@layer base {
+  :root {
+    /* Both display & body resolve to Sora (loaded by next/font in layout). */
+    --font-display: var(--font-sora);
+    --font-body: var(--font-sora);
+    --font-mono: var(--font-jetbrains);
+
+    /* Reusable gradient + glass primitives. */
+    --aurora-teal: 14, 165, 164;
+    --aurora-violet: 124, 92, 252;
+    --gradient-primary: linear-gradient(135deg, #0ea5a4 0%, #3aa8c9 50%, #7c5cfc 100%);
+    --glass-bg: rgba(255, 255, 255, 0.66);
+    --glass-border: rgba(255, 255, 255, 0.6);
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-surface-app text-text-primary font-body antialiased;
+    /* Ambient aurora: two soft colored blobs over the mist base. */
+    background-image:
+      radial-gradient(60% 50% at 12% -5%, rgba(var(--aurora-teal), 0.12) 0%, transparent 70%),
+      radial-gradient(55% 45% at 100% 5%, rgba(var(--aurora-violet), 0.12) 0%, transparent 70%);
+    background-attachment: fixed;
+    @apply selection:bg-accent-primary/20 selection:text-text-primary;
+  }
+
+  /* Tabular, aligned figures for all monetary / metric values. */
+  .numeric,
+  [data-numeric] {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1, 'cv01' 1;
+    letter-spacing: -0.01em;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display;
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  /* Frosted glass surface — the signature container. */
+  .glass {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid var(--glass-border);
+    @apply shadow-glass rounded-large;
+  }
+
+  .glass-hover {
+    @apply transition-all duration-normal;
+  }
+  .glass-hover:hover {
+    @apply shadow-medium -translate-y-0.5;
+    border-color: rgba(var(--aurora-teal), 0.3);
+  }
+
+  /* Signature gradient text (titles, key figures). */
+  .text-gradient {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  /* Thin gradient ring / hairline border. */
+  .border-gradient {
+    position: relative;
+    background:
+      linear-gradient(var(--glass-bg), var(--glass-bg)) padding-box,
+      var(--gradient-primary) border-box;
+    border: 1px solid transparent;
+  }
+
+  /* Confidence / progress track. */
+  .track {
+    @apply bg-surface-muted rounded-full overflow-hidden;
+  }
+  .track-fill {
+    @apply h-full rounded-full bg-gradient-primary;
+  }
+}

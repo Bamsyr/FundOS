@@ -1,4 +1,5 @@
-import { createAgent, createTool } from '@fundos/ai';
+import { createTool } from '@fundos/ai';
+import { createEssentialAgent } from '@fundos/mcp';
 import { z } from 'zod';
 
 const parseCsvTool = createTool({
@@ -8,7 +9,7 @@ const parseCsvTool = createTool({
   handler: async ({ fileUrl }) => {
     // TODO: implement papaparse logic
     return { rows: [], errors: [] };
-  }
+  },
 });
 
 const storeRawTool = createTool({
@@ -18,12 +19,12 @@ const storeRawTool = createTool({
   handler: async ({ table, rows }) => {
     // TODO: implement BigQuery insert
     return { inserted: rows.length, jobId: 'bq-job-123' };
-  }
+  },
 });
 
-export const ingestionAgent = createAgent({
+// Domain tools (parse/store) plus the shared MCP essential tools.
+export const ingestionAgent = createEssentialAgent({
   name: 'agent-ingestion',
-  model: 'gemini-2.0-flash-001',
   system: 'You are the Ingestion Agent. Normalize and validate incoming data.',
-  tools: [parseCsvTool, storeRawTool],
+  extraTools: [parseCsvTool, storeRawTool],
 });

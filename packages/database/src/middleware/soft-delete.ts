@@ -2,57 +2,72 @@ import { Prisma } from '@prisma/client';
 
 /**
  * Prisma Extension for Soft Delete.
- * Automatically filters out records where deletedAt is not null.
- * Converts delete/deleteMany operations into updates that set deletedAt.
+ * - Reads (findMany/findFirst/count/aggregate/groupBy) exclude soft-deleted rows.
+ * - findUnique(OrThrow) is post-filtered (can't add non-unique `where`).
+ * - delete/deleteMany are rewritten to set `deletedAt` via the root client.
  */
-export const softDeleteExtension = Prisma.defineExtension({
-  name: 'softDelete',
-  model: {
-    $allModels: {
-      // Logic moved to query level
-    },
-  },
-  query: {
-    $allModels: {
-      async $allOperations({ model, operation, args, query }) {
-        const modelsWithSoftDelete = ['User', 'Campaign', 'Document'];
+const SOFT_DELETE_MODELS = ['User', 'Campaign', 'Document'];
 
-        if (!modelsWithSoftDelete.includes(model)) {
+// biome-ignore lint/suspicious/noExplicitAny: prisma extension args are dynamic
+type AnyArgs = any;
+
+export const softDeleteExtension = Prisma.defineExtension((client) =>
+  client.$extends({
+    name: 'softDelete',
+    query: {
+      $allModels: {
+        async $allOperations({ model, operation, args, query }) {
+          if (!SOFT_DELETE_MODELS.includes(model)) {
+            return query(args);
+          }
+
+          // --- Reads that accept a free-form `where`: filter soft-deleted ---
+          if (
+            operation === 'findMany' ||
+            operation === 'findFirst' ||
+            operation === 'findFirstOrThrow' ||
+            operation === 'count' ||
+            operation === 'aggregate' ||
+            operation === 'groupBy'
+          ) {
+            const a = args as AnyArgs;
+            a.where = { ...a.where, deletedAt: null };
+            return query(args);
+          }
+
+          // --- findUnique(OrThrow): post-filter (unique where can't take deletedAt) ---
+          if (operation === 'findUnique' || operation === 'findUniqueOrThrow') {
+            const result = (await query(args)) as { deletedAt?: Date | null } | null;
+            if (result?.deletedAt) {
+              if (operation === 'findUniqueOrThrow') {
+                throw new Prisma.PrismaClientKnownRequestError(`No ${model} found`, {
+                  code: 'P2025',
+                  clientVersion: Prisma.prismaVersion.client,
+                });
+              }
+              return null;
+            }
+            return result;
+          }
+
+          // --- Soft delete: rewrite to an update that sets deletedAt ---
+          if (operation === 'delete') {
+            const a = args as AnyArgs;
+            // biome-ignore lint/suspicious/noExplicitAny: dynamic model accessor
+            return (client as any)[model].update({ where: a.where, data: { deletedAt: new Date() } });
+          }
+          if (operation === 'deleteMany') {
+            const a = args as AnyArgs;
+            // biome-ignore lint/suspicious/noExplicitAny: dynamic model accessor
+            return (client as any)[model].updateMany({
+              where: a.where,
+              data: { deletedAt: new Date() },
+            });
+          }
+
           return query(args);
-        }
-
-        // --- Read Operations ---
-        if (operation === 'findMany' || operation === 'findFirst' || operation === 'count') {
-          args.where = { ...args.where, deletedAt: null };
-        }
-
-        if (operation === 'findUnique') {
-          // findUnique doesn't allow adding where: { deletedAt: null } because it requires unique fields.
-          // We convert it to findFirst which does allow it.
-          const findFirstResult = await (Prisma.getExtensionContext(this) as any).findFirst({
-            ...args,
-            where: { ...args.where, deletedAt: null },
-          });
-          return findFirstResult;
-        }
-
-        // --- Write Operations ---
-        if (operation === 'delete') {
-          return (Prisma.getExtensionContext(this) as any).update({
-            ...args,
-            data: { deletedAt: new Date() },
-          });
-        }
-
-        if (operation === 'deleteMany') {
-          return (Prisma.getExtensionContext(this) as any).updateMany({
-            ...args,
-            data: { deletedAt: new Date() },
-          });
-        }
-
-        return query(args);
+        },
       },
     },
-  },
-});
+  }),
+);

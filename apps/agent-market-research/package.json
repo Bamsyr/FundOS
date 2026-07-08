@@ -53,7 +53,8 @@
     "@fundos/ai": "workspace:*",
     "@fundos/vector-search": "workspace:*",
     "@fundos/market-data": "workspace:*",
-    "@fundos/runtime": "workspace:*"
+    "@fundos/runtime": "workspace:*",
+    "@fundos/mcp": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",

@@ -1,32 +1,44 @@
 /**
  * FundOS Design System – Color Tokens
- * Source of truth: FRONTEND_DESIGN_SYSTEM.md § Color System
+ * Direction: "Glass Aurora" — light futurism, calm & professional, AA-legible.
+ * Signature gradient: teal (#0EA5A4) → violet (#7C5CFC).
  */
 export const colors = {
-  // Semantic Palette
+  // Surfaces — light, airy "brume" base. Glass surfaces use rgba in utilities.
   surface: {
-    app: '#F6F8FB',
+    app: '#F7F9FC', // page background mist
     default: '#FFFFFF',
-    elevated: '#FCFDFE',
-    muted: '#F2F4F7',
+    elevated: '#FFFFFF',
+    muted: '#EEF2F8',
   },
   border: {
-    default: '#E4E7EC',
-    strong: '#D0D5DD',
+    default: '#E3E8F0',
+    strong: '#CDD5E3',
   },
   text: {
-    primary: '#0F1728',
-    secondary: '#667085',
-    tertiary: '#98A2B3',
+    primary: '#0B1220', // near-black ink, high contrast
+    secondary: '#5B6678',
+    tertiary: '#99A2B2',
   },
+  // Accents — teal primary + violet secondary form the aurora gradient.
   accent: {
-    primary: '#0F766E',
-    'primary-hover': '#0C5F59',
-    info: '#2E90FA',
-    success: '#12B76A',
-    warning: '#F79009',
-    danger: '#F04438',
-    lavender: '#7A5AF8',
+    primary: '#0EA5A4',
+    'primary-hover': '#0C8E8D',
+    'primary-subtle': '#E5F7F6',
+    secondary: '#7C5CFC',
+    'secondary-hover': '#6A48F0',
+    'secondary-subtle': '#EEE9FF',
+    info: '#3B82F6',
+    success: '#10B981',
+    warning: '#F59E0B',
+    danger: '#EF4444',
+    lavender: '#7C5CFC',
+  },
+  // Raw gradient stops (consumed by Tailwind backgroundImage tokens).
+  gradient: {
+    from: '#0EA5A4',
+    via: '#3AA8C9',
+    to: '#7C5CFC',
   },
 } as const;
 

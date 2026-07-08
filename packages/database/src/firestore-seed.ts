@@ -9,7 +9,7 @@ async function seedFirestore() {
 
   const db = new Firestore({
     projectId,
-    databaseId: 'eur3' // As requested: multi-region eur3
+    databaseId: 'eur3', // As requested: multi-region eur3
   });
 
   const signals = [
@@ -21,10 +21,10 @@ async function seedFirestore() {
       factors: [
         { label: 'Lead Investor', value: 'High', impact: 15 },
         { label: 'Market Timing', value: 'Strong', impact: 10 },
-        { label: 'Velocity', value: '25% in 48h', impact: 20 }
+        { label: 'Velocity', value: '25% in 48h', impact: 20 },
       ],
       narrative: 'FundOS is showing exceptional traction with a strong institutional lead.',
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     },
     {
       id: 'signal_harvest_ai',
@@ -33,11 +33,11 @@ async function seedFirestore() {
       level: 'MODERATE',
       factors: [
         { label: 'Tech Innovation', value: 'High', impact: 25 },
-        { label: 'Burn Rate', value: 'Low', impact: 5 }
+        { label: 'Burn Rate', value: 'Low', impact: 5 },
       ],
       narrative: 'HarvestAI has a solid technical foundation but needs more market validation.',
-      updatedAt: new Date().toISOString()
-    }
+      updatedAt: new Date().toISOString(),
+    },
   ];
 
   // Batch write signals
@@ -56,10 +56,11 @@ async function seedFirestore() {
     matchResult: {
       score: 0.95,
       reasons: ['Strong fintech focus', 'Accredited tier matches target'],
-      risks: ['High valuation']
+      risks: ['High valuation'],
     },
-    content: 'This project aligns with your interests in Fintech and your previous investments in SaaS infrastructure.',
-    generatedAt: new Date().toISOString()
+    content:
+      'This project aligns with your interests in Fintech and your previous investments in SaaS infrastructure.',
+    generatedAt: new Date().toISOString(),
   });
 
   // Sarah's Profile
@@ -72,8 +73,8 @@ async function seedFirestore() {
     preferences: {
       minTicket: 1000,
       maxTicket: 50000,
-      preferredSectors: ['fintech', 'AI', 'Web3']
-    }
+      preferredSectors: ['fintech', 'AI', 'Web3'],
+    },
   });
 
   await batch.commit();
@@ -81,7 +82,7 @@ async function seedFirestore() {
   console.log(`✅ Firestore seed for project ${projectId} completed.`);
 }
 
-seedFirestore().catch(e => {
+seedFirestore().catch((e) => {
   console.error('Firestore seed failed (likely no GCP credentials or local emulator):', e.message);
   // We don't exit with 1 to allow the main seed path to continue in CI/Demo if Firestore is optional
 });

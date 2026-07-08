@@ -7,24 +7,24 @@
  *
  * Used in: Deal detail hero, Dashboard signal feed, Discover deal cards
  */
-import * as React from 'react'
-import { cn } from '../../lib/utils'
-import { ConfidenceBadge, type ConfidenceLevel } from '../primitives/Badge/Badge'
+import type * as React from 'react';
+import { cn } from '../../../lib/utils';
+import { ConfidenceBadge, type ConfidenceLevel } from '../../primitives/Badge/Badge';
 
 export interface ConfidenceTag {
-  label: string
-  icon?: React.ReactNode
+  label: string;
+  icon?: React.ReactNode;
 }
 
 export interface ConfidenceCardProps extends React.HTMLAttributes<HTMLDivElement> {
-  score: number           // 0–100
-  level: ConfidenceLevel
-  tags?: ConfidenceTag[]
-  updatedAt?: string
-  onExplain?: () => void
-  loading?: boolean
+  score: number; // 0–100
+  level: ConfidenceLevel;
+  tags?: ConfidenceTag[];
+  updatedAt?: string;
+  onExplain?: () => void;
+  loading?: boolean;
   /** Compact mode for use inside deal cards */
-  compact?: boolean
+  compact?: boolean;
 }
 
 export function ConfidenceCard({
@@ -39,22 +39,27 @@ export function ConfidenceCard({
   ...props
 }: ConfidenceCardProps) {
   const scoreColor = {
-    high:   'text-[--color-confidence-high]',
+    high: 'text-[--color-confidence-high]',
     medium: 'text-[--color-confidence-medium]',
-    low:    'text-[--color-confidence-low]',
-    none:   'text-[--color-text-disabled]',
-  }[level]
+    low: 'text-[--color-confidence-low]',
+    none: 'text-[--color-text-disabled]',
+  }[level];
 
   if (loading) {
     return (
-      <div className={cn('rounded-xl border border-[--color-border] bg-[--color-surface] p-5 shadow-xs', className)}>
+      <div
+        className={cn(
+          'rounded-xl border border-[--color-border] bg-[--color-surface] p-5 shadow-xs',
+          className,
+        )}
+      >
         <div className="space-y-3 animate-pulse">
           <div className="h-4 w-32 rounded-md bg-[--color-surface-3]" />
           <div className="h-10 w-16 rounded-md bg-[--color-surface-3]" />
           <div className="h-4 w-40 rounded-md bg-[--color-surface-3]" />
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -62,7 +67,7 @@ export function ConfidenceCard({
       className={cn(
         'rounded-xl border border-[--color-border] bg-[--color-surface] shadow-xs',
         compact ? 'p-4' : 'p-5',
-        className
+        className,
       )}
       {...props}
     >
@@ -77,7 +82,11 @@ export function ConfidenceCard({
       {/* Score */}
       <div className="flex items-baseline gap-1 mb-3">
         <span
-          className={cn('font-bold leading-none tabular-nums', scoreColor, compact ? 'text-3xl' : 'text-5xl')}
+          className={cn(
+            'font-bold leading-none tabular-nums',
+            scoreColor,
+            compact ? 'text-3xl' : 'text-5xl',
+          )}
         >
           {score}
         </span>
@@ -101,9 +110,7 @@ export function ConfidenceCard({
 
       {/* Footer */}
       <div className="flex items-center justify-between mt-auto pt-1">
-        {updatedAt && (
-          <span className="text-xs text-[--color-text-disabled]">{updatedAt}</span>
-        )}
+        {updatedAt && <span className="text-xs text-[--color-text-disabled]">{updatedAt}</span>}
         {onExplain && (
           <button
             onClick={onExplain}
@@ -114,5 +121,5 @@ export function ConfidenceCard({
         )}
       </div>
     </div>
-  )
+  );
 }

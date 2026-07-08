@@ -49,7 +49,9 @@
     "pino": "^9.7.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
-    "zod": "^3.25.0", "@fundos/blockchain": "workspace:*", "viem": "^2.30.0"
+    "zod": "^3.25.0",
+    "@fundos/blockchain": "workspace:*",
+    "viem": "^2.30.0"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",

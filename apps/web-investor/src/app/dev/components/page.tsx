@@ -1,9 +1,9 @@
 'use client';
 
-import React from 'react';
 import { AppShell } from '@/components/layout/app-shell';
-import { Button, Badge, Card, Input } from '@fundos/ui';
-import { Search, Plus, Trash, CheckCircle, Info } from 'lucide-react';
+import { Badge, Button, Card, Input } from '@fundos/ui';
+import { CheckCircle, Info, Plus, Search, Trash } from 'lucide-react';
+import React from 'react';
 
 export default function DevComponentsPage() {
   return (
@@ -36,7 +36,9 @@ export default function DevComponentsPage() {
               <div className="flex gap-4">
                 <Button isLoading>Loading</Button>
                 <Button disabled>Disabled</Button>
-                <Button><Plus className="mr-2 h-5 w-5" /> With Icon</Button>
+                <Button>
+                  <Plus className="mr-2 h-5 w-5" /> With Icon
+                </Button>
               </div>
             </div>
           </div>
@@ -48,7 +50,9 @@ export default function DevComponentsPage() {
             <Badge variant="strong">Strong Signal</Badge>
             <Badge variant="medium">Medium Confidence</Badge>
             <Badge variant="low">Low Signal</Badge>
-            <Badge variant="verified"><CheckCircle className="mr-1 h-3 w-3" /> Verified</Badge>
+            <Badge variant="verified">
+              <CheckCircle className="mr-1 h-3 w-3" /> Verified
+            </Badge>
             <Badge variant="updated">New Update</Badge>
             <Badge variant="pending">Pending</Badge>
             <Badge variant="error">Critical Error</Badge>
@@ -69,23 +73,33 @@ export default function DevComponentsPage() {
               <div>
                 <h4 className="text-h4 font-semibold">Stripe Round B</h4>
                 <p className="text-body-s text-text-secondary line-clamp-2 mt-1">
-                  Leading global payments infrastructure. Expanding into stablecoin settlement and emerging markets.
+                  Leading global payments infrastructure. Expanding into stablecoin settlement and
+                  emerging markets.
                 </p>
               </div>
               <div className="mt-auto pt-4 border-t border-border-default flex justify-between items-center">
-                <span className="text-caption font-medium text-text-secondary">Stage: Series B</span>
-                <Button size="sm" variant="ghost">Details</Button>
+                <span className="text-caption font-medium text-text-secondary">
+                  Stage: Series B
+                </span>
+                <Button size="sm" variant="ghost">
+                  Details
+                </Button>
               </div>
             </Card>
 
             <Card className="bg-accent-primary/5 border-accent-primary/20">
               <div className="flex flex-col gap-2">
-                <span className="text-caption font-semibold text-accent-primary uppercase tracking-wider">AI Insight</span>
+                <span className="text-caption font-semibold text-accent-primary uppercase tracking-wider">
+                  AI Insight
+                </span>
                 <h4 className="text-body font-semibold">Why this matters now</h4>
                 <p className="text-body-s text-text-primary/80">
-                  2 qualified investors from your network joined this round in the last 48h. Signal strength increased by +12%.
+                  2 qualified investors from your network joined this round in the last 48h. Signal
+                  strength increased by +12%.
                 </p>
-                <Button variant="secondary" size="sm" className="mt-2 w-fit">Analyze Signal</Button>
+                <Button variant="secondary" size="sm" className="mt-2 w-fit">
+                  Analyze Signal
+                </Button>
               </div>
             </Card>
 

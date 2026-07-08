@@ -1,7 +1,7 @@
-import React from 'react';
 import { AppShell } from '@/components/layout/app-shell';
-import { Card, Button, Badge, Input, cn } from '@fundos/ui';
-import { Search, Filter, Grid, List, CheckCircle2, ShieldCheck, MapPin, Zap } from 'lucide-react';
+import { Badge, Button, Card, Input, cn } from '@fundos/ui';
+import { CheckCircle2, Filter, Grid, List, MapPin, Search, ShieldCheck, Zap } from 'lucide-react';
+import type React from 'react';
 
 export default function DiscoverPage() {
   return (
@@ -17,10 +17,16 @@ export default function DiscoverPage() {
             </p>
           </div>
           <div className="flex gap-3">
-            <Button variant="secondary" size="md">Saved Views</Button>
+            <Button variant="secondary" size="md">
+              Saved Views
+            </Button>
             <div className="flex border border-border-default rounded-small overflow-hidden">
-              <button className="p-2.5 bg-surface-muted text-accent-primary"><Grid className="h-5 w-5" /></button>
-              <button className="p-2.5 bg-white text-text-tertiary hover:text-text-secondary transition-colors"><List className="h-5 w-5" /></button>
+              <button className="p-2.5 bg-surface-muted text-accent-primary">
+                <Grid className="h-5 w-5" />
+              </button>
+              <button className="p-2.5 bg-white text-text-tertiary hover:text-text-secondary transition-colors">
+                <List className="h-5 w-5" />
+              </button>
             </div>
           </div>
         </header>
@@ -29,7 +35,9 @@ export default function DiscoverPage() {
           {/* Sticky Filter Rail */}
           <aside className="w-64 shrink-0 space-y-8">
             <div className="space-y-4">
-              <h4 className="text-caption font-bold text-text-secondary uppercase tracking-widest">Search</h4>
+              <h4 className="text-caption font-bold text-text-secondary uppercase tracking-widest">
+                Search
+              </h4>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-tertiary" />
                 <Input className="pl-10 h-10" placeholder="Filter names..." />
@@ -124,24 +132,28 @@ export default function DiscoverPage() {
 function FilterSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="space-y-3">
-      <h4 className="text-caption font-bold text-text-secondary uppercase tracking-widest">{title}</h4>
-      <div className="flex flex-wrap gap-2">
-        {children}
-      </div>
+      <h4 className="text-caption font-bold text-text-secondary uppercase tracking-widest">
+        {title}
+      </h4>
+      <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   );
 }
 
 function FilterChip({ label, count, active }: { label: string; count: number; active?: boolean }) {
   return (
-    <button className={cn(
-      "px-3 py-1.5 rounded-full text-caption font-medium border transition-all flex items-center gap-2",
-      active
-        ? "bg-accent-primary border-accent-primary text-white"
-        : "bg-white border-border-default text-text-secondary hover:border-text-tertiary"
-    )}>
+    <button
+      className={cn(
+        'px-3 py-1.5 rounded-full text-caption font-medium border transition-all flex items-center gap-2',
+        active
+          ? 'bg-accent-primary border-accent-primary text-white'
+          : 'bg-white border-border-default text-text-secondary hover:border-text-tertiary',
+      )}
+    >
       {label}
-      <span className={cn("text-[10px]", active ? "text-white/70" : "text-text-tertiary")}>{count}</span>
+      <span className={cn('text-[10px]', active ? 'text-white/70' : 'text-text-tertiary')}>
+        {count}
+      </span>
     </button>
   );
 }
@@ -154,7 +166,10 @@ function DealCard({ name, thesis, stage, location, score, progress, isVerified, 
           {name[0]}
         </div>
         <div className="flex flex-col items-end gap-2">
-          <Badge variant={score >= 80 ? 'strong' : score >= 60 ? 'medium' : 'low'} className="py-0.5">
+          <Badge
+            variant={score >= 80 ? 'strong' : score >= 60 ? 'medium' : 'low'}
+            className="py-0.5"
+          >
             {score}/100
           </Badge>
           <div className="flex gap-1.5">
@@ -165,10 +180,10 @@ function DealCard({ name, thesis, stage, location, score, progress, isVerified, 
       </div>
 
       <div className="flex-1 space-y-2">
-        <h3 className="text-h4 font-bold text-text-primary group-hover:text-accent-primary transition-colors">{name}</h3>
-        <p className="text-body-s text-text-secondary line-clamp-2 leading-relaxed">
-          {thesis}
-        </p>
+        <h3 className="text-h4 font-bold text-text-primary group-hover:text-accent-primary transition-colors">
+          {name}
+        </h3>
+        <p className="text-body-s text-text-secondary line-clamp-2 leading-relaxed">{thesis}</p>
       </div>
 
       <div className="mt-6 space-y-4">
@@ -187,7 +202,10 @@ function DealCard({ name, thesis, stage, location, score, progress, isVerified, 
             <span className="text-text-primary">{progress}%</span>
           </div>
           <div className="h-1.5 w-full bg-surface-muted rounded-full overflow-hidden">
-            <div className="h-full bg-accent-primary rounded-full" style={{ width: `${progress}%` }} />
+            <div
+              className="h-full bg-accent-primary rounded-full"
+              style={{ width: `${progress}%` }}
+            />
           </div>
         </div>
 
@@ -198,8 +216,12 @@ function DealCard({ name, thesis, stage, location, score, progress, isVerified, 
         </div>
 
         <div className="flex gap-2 pt-2">
-          <Button size="sm" variant="secondary" className="flex-1">Track</Button>
-          <Button size="sm" className="flex-1">Invest</Button>
+          <Button size="sm" variant="secondary" className="flex-1">
+            Track
+          </Button>
+          <Button size="sm" className="flex-1">
+            Invest
+          </Button>
         </div>
       </div>
     </Card>

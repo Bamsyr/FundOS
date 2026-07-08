@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
 import { AppShell } from '@/components/layout/app-shell';
-import { Card, Button } from '@fundos/ui';
+import { Button, Card } from '@fundos/ui';
+import type React from 'react';
+import { useState } from 'react';
 
 const ActivityPage: React.FC = () => {
   const [activities] = useState([
@@ -56,7 +57,9 @@ const ActivityPage: React.FC = () => {
     },
   ]);
 
-  const [filterType, setFilterType] = useState<'all' | 'investment' | 'signal' | 'compliance' | 'wallet' | 'portfolio'>('all');
+  const [filterType, setFilterType] = useState<
+    'all' | 'investment' | 'signal' | 'compliance' | 'wallet' | 'portfolio'
+  >('all');
 
   const getTypeColor = (type: string) => {
     switch (type) {
@@ -75,9 +78,8 @@ const ActivityPage: React.FC = () => {
     }
   };
 
-  const filteredActivities = filterType === 'all'
-    ? activities
-    : activities.filter(a => a.type === filterType);
+  const filteredActivities =
+    filterType === 'all' ? activities : activities.filter((a) => a.type === filterType);
 
   return (
     <AppShell breadcrumbs={[{ label: 'Activity' }]}>
@@ -85,25 +87,29 @@ const ActivityPage: React.FC = () => {
         {/* Header */}
         <div className="space-y-2">
           <h1 className="text-h1 font-semibold text-fundos-text-primary">Activity Center</h1>
-          <p className="text-body text-fundos-text-secondary">Audit trail of all your actions and portfolio changes</p>
+          <p className="text-body text-fundos-text-secondary">
+            Audit trail of all your actions and portfolio changes
+          </p>
         </div>
 
         {/* Filters */}
         <Card className="border-fundos-border">
           <div className="flex gap-2 flex-wrap">
-            {(['all', 'investment', 'signal', 'compliance', 'wallet', 'portfolio'] as const).map((filter) => (
-              <button
-                key={filter}
-                onClick={() => setFilterType(filter)}
-                className={`px-4 py-2 rounded-md font-medium text-body-s transition-colors capitalize ${
-                  filterType === filter
-                    ? 'bg-fundos-primary text-white'
-                    : 'bg-fundos-surface-muted text-fundos-text-secondary border border-fundos-border hover:border-fundos-border-strong'
-                }`}
-              >
-                {filter === 'all' ? 'All Activity' : filter}
-              </button>
-            ))}
+            {(['all', 'investment', 'signal', 'compliance', 'wallet', 'portfolio'] as const).map(
+              (filter) => (
+                <button
+                  key={filter}
+                  onClick={() => setFilterType(filter)}
+                  className={`px-4 py-2 rounded-md font-medium text-body-s transition-colors capitalize ${
+                    filterType === filter
+                      ? 'bg-fundos-primary text-white'
+                      : 'bg-fundos-surface-muted text-fundos-text-secondary border border-fundos-border hover:border-fundos-border-strong'
+                  }`}
+                >
+                  {filter === 'all' ? 'All Activity' : filter}
+                </button>
+              ),
+            )}
           </div>
         </Card>
 
@@ -117,17 +123,31 @@ const ActivityPage: React.FC = () => {
 
                 return (
                   <div key={period} className="space-y-3">
-                    <h3 className="text-body font-semibold text-fundos-text-secondary px-2">{period}</h3>
+                    <h3 className="text-body font-semibold text-fundos-text-secondary px-2">
+                      {period}
+                    </h3>
                     <div className="space-y-3">
                       {periodActivities.map((activity) => (
-                        <Card key={activity.id} hoverable className="flex items-start gap-4 cursor-pointer group">
-                          <div className={`w-12 h-12 rounded-lg ${getTypeColor(activity.type)} flex items-center justify-center text-h3 flex-shrink-0`}>
+                        <Card
+                          key={activity.id}
+                          hoverable
+                          className="flex items-start gap-4 cursor-pointer group"
+                        >
+                          <div
+                            className={`w-12 h-12 rounded-lg ${getTypeColor(activity.type)} flex items-center justify-center text-h3 flex-shrink-0`}
+                          >
                             {activity.icon}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <h4 className="text-body font-semibold text-fundos-text-primary group-hover:text-fundos-primary">{activity.title}</h4>
-                            <p className="text-body-s text-fundos-text-secondary mt-1">{activity.description}</p>
-                            <p className="text-caption text-fundos-text-tertiary mt-2">{activity.timestamp}</p>
+                            <h4 className="text-body font-semibold text-fundos-text-primary group-hover:text-fundos-primary">
+                              {activity.title}
+                            </h4>
+                            <p className="text-body-s text-fundos-text-secondary mt-1">
+                              {activity.description}
+                            </p>
+                            <p className="text-caption text-fundos-text-tertiary mt-2">
+                              {activity.timestamp}
+                            </p>
                           </div>
                           <div className="flex-shrink-0 text-fundos-text-tertiary group-hover:text-fundos-primary transition-colors">
                             →
@@ -148,7 +168,9 @@ const ActivityPage: React.FC = () => {
 
         {/* Export */}
         <div className="flex justify-center">
-          <Button variant="secondary" size="md">Export Activity Log</Button>
+          <Button variant="secondary" size="md">
+            Export Activity Log
+          </Button>
         </div>
       </div>
     </AppShell>

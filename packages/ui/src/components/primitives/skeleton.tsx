@@ -2,12 +2,12 @@
  * FundOS Skeleton — Primitive
  * Source: FRONTEND_DESIGN_SYSTEM.md § Micro-Interactions § Skeleton Shimmer
  */
-import * as React from 'react'
-import { cn } from '../lib/cn'
+import * as React from 'react';
+import { cn } from '../../lib/utils';
 
 export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Delay stagger in ms for cascaded skeletons */
-  delay?: number
+  delay?: number;
 }
 
 export const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>(
@@ -19,9 +19,9 @@ export const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>(
       style={{ animationDelay: delay ? `${delay}ms` : undefined, ...style }}
       {...props}
     />
-  )
-)
-Skeleton.displayName = 'Skeleton'
+  ),
+);
+Skeleton.displayName = 'Skeleton';
 
 /** Convenience: KPI card skeleton */
 export const KpiCardSkeleton = () => (
@@ -30,7 +30,7 @@ export const KpiCardSkeleton = () => (
     <Skeleton className="h-8 w-32 rounded" delay={100} />
     <Skeleton className="h-3 w-16 rounded" delay={200} />
   </div>
-)
+);
 
 /** Convenience: Deal card skeleton */
 export const DealCardSkeleton = () => (
@@ -44,8 +44,10 @@ export const DealCardSkeleton = () => (
     </div>
     <Skeleton className="h-1.5 w-full rounded-full" delay={150} />
     <div className="flex gap-2">
-      {[0,1,2].map(i => <Skeleton key={i} className="h-6 w-16 rounded-full" delay={200 + i * 50} />)}
+      {[0, 1, 2].map((i) => (
+        <Skeleton key={i} className="h-6 w-16 rounded-full" delay={200 + i * 50} />
+      ))}
     </div>
     <Skeleton className="h-10 w-full rounded-md" delay={350} />
   </div>
-)
+);

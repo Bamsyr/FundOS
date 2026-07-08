@@ -1,33 +1,32 @@
+import { type VariantProps, cva } from 'class-variance-authority';
 import * as React from 'react';
 import { cn } from '../../lib/utils';
-import { cva, type VariantProps } from 'class-variance-authority';
 
-const cardVariants = cva(
-  'rounded-default transition-all duration-normal',
-  {
-    variants: {
-      variant: {
-        default: 'bg-surface-default border border-border-default shadow-none',
-        elevated: 'bg-surface-elevated border border-border-default shadow-small',
-        muted: 'bg-surface-muted border-none shadow-none',
-        outline: 'bg-transparent border border-border-strong shadow-none',
-      },
-      padding: {
-        none: 'p-0',
-        sm: 'p-4',
-        md: 'p-6',
-        lg: 'p-8',
-      },
-      hoverable: {
-        true: 'hover:shadow-medium hover:border-border-strong cursor-pointer',
-      }
+const cardVariants = cva('rounded-large transition-all duration-normal', {
+  variants: {
+    variant: {
+      default: 'bg-surface-default border border-border-default shadow-subtle',
+      elevated: 'bg-surface-elevated border border-border-default shadow-small',
+      muted: 'bg-surface-muted border-none shadow-none',
+      outline: 'bg-transparent border border-border-strong shadow-none',
+      // Signature frosted-glass surface.
+      glass: 'glass',
     },
-    defaultVariants: {
-      variant: 'default',
-      padding: 'md',
+    padding: {
+      none: 'p-0',
+      sm: 'p-4',
+      md: 'p-6',
+      lg: 'p-8',
     },
-  }
-);
+    hoverable: {
+      true: 'glass-hover hover:shadow-medium hover:-translate-y-0.5 cursor-pointer',
+    },
+  },
+  defaultVariants: {
+    variant: 'default',
+    padding: 'md',
+  },
+});
 
 export interface CardProps
   extends React.HTMLAttributes<HTMLDivElement>,
@@ -40,21 +39,25 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
       className={cn(cardVariants({ variant, padding, hoverable }), className)}
       {...props}
     />
-  )
+  ),
 );
 Card.displayName = 'Card';
 
 const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div ref={ref} className={cn('flex flex-col space-y-1.5', className)} {...props} />
-  )
+  ),
 );
 CardHeader.displayName = 'CardHeader';
 
 const CardTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(
   ({ className, ...props }, ref) => (
-    <h3 ref={ref} className={cn('text-h3 font-medium leading-none tracking-tight', className)} {...props} />
-  )
+    <h3
+      ref={ref}
+      className={cn('text-h3 font-medium leading-none tracking-tight', className)}
+      {...props}
+    />
+  ),
 );
 CardTitle.displayName = 'CardTitle';
 
@@ -67,14 +70,14 @@ const CardDescription = React.forwardRef<
 CardDescription.displayName = 'CardDescription';
 
 const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => <div ref={ref} className={cn('', className)} {...props} />
+  ({ className, ...props }, ref) => <div ref={ref} className={cn('', className)} {...props} />,
 );
 CardContent.displayName = 'CardContent';
 
 const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div ref={ref} className={cn('flex items-center pt-4', className)} {...props} />
-  )
+  ),
 );
 CardFooter.displayName = 'CardFooter';
 

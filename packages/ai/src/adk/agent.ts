@@ -1,8 +1,12 @@
+import { type LlmProvider, defaultModelFor, resolveProvider } from './provider.js';
 import type { AdkTool } from './tool.js';
 
 export interface AdkAgent {
   name: string;
-  model: 'gemini-2.0-flash-001' | 'gemini-2.5-pro-preview-06-05';
+  /** Provider used to run the agent (`claude` | `gemini`). */
+  provider: LlmProvider;
+  /** Model id — a `claude-*` or `gemini-*` string. */
+  model: string;
   system: string;
   tools: AdkTool[];
   config: {
@@ -14,13 +18,24 @@ export interface AdkAgent {
 
 export function createAgent(config: {
   name: string;
-  model: 'gemini-2.0-flash-001' | 'gemini-2.5-pro-preview-06-05';
+  /** Force a provider; otherwise inferred from `model`/`LLM_PROVIDER`/credentials. */
+  provider?: LlmProvider | undefined;
+  /** Optional model id; defaults to the resolved provider's default model. */
+  model?: string | undefined;
   system: string;
   tools: AdkTool[];
-  config?: { temperature?: number; maxOutputTokens?: number; timeout?: number; }
+  config?:
+    | { temperature?: number | undefined; maxOutputTokens?: number | undefined; timeout?: number | undefined }
+    | undefined;
 }): AdkAgent {
+  const provider = resolveProvider({ provider: config.provider, model: config.model });
+  const model = config.model ?? defaultModelFor(provider);
   return {
-    ...config,
+    name: config.name,
+    provider,
+    model,
+    system: config.system,
+    tools: config.tools,
     config: {
       temperature: config.config?.temperature ?? 0.1,
       maxOutputTokens: config.config?.maxOutputTokens ?? 2048,

@@ -1,6 +1,7 @@
 'use client';
 
-import React from 'react';
+import type React from 'react';
+import { NotificationToaster } from './notification-toaster';
 import { Sidebar, Topbar } from './shell';
 
 interface AppShellProps {
@@ -10,14 +11,13 @@ interface AppShellProps {
 
 export function AppShell({ children, breadcrumbs }: AppShellProps) {
   return (
-    <div className="min-h-screen bg-surface-app">
+    <div className="min-h-screen">
       <Sidebar />
       <div className="pl-64">
         <Topbar breadcrumbs={breadcrumbs} />
-        <main className="pt-[72px] px-8 pb-12">
-          {children}
-        </main>
+        <main className="pt-[calc(72px+1rem)] px-8 pb-12 max-w-[1400px] mx-auto">{children}</main>
       </div>
+      <NotificationToaster />
     </div>
   );
 }

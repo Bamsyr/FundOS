@@ -1,8 +1,8 @@
 // import { Agent } from '@google-cloud/adk';
 import { createGeminiClient } from '@fundos/ai';
+import { systemPrompt } from './prompts/system.prompt';
 import { InputSchema } from './schemas/input.schema';
 import { OutputSchema } from './schemas/output.schema';
-import { systemPrompt } from './prompts/system.prompt';
 
 export const agent = {
   name: 'agent-investor-copilot',

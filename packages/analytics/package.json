@@ -3,14 +3,14 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "main": "./dist/index.js",
-  "module": "./dist/index.mjs",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.js"
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
     }
   },
   "scripts": {
@@ -22,7 +22,7 @@
     "clean": "rm -rf dist .turbo"
   },
   "dependencies": { "@google-cloud/bigquery": "^7.9.0", "zod": "^3.25.0" },
-  "peerDependencies": {  },
+  "peerDependencies": {},
   "devDependencies": {
     "tsup": "^8.5.0",
     "typescript": "^5.8.3",

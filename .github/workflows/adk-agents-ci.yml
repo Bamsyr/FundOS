@@ -1,0 +1,40 @@
+name: adk-agents (python)
+
+# Isolated from the Node/turbo pipeline: only runs when the Python service
+# changes, and uses uv rather than pnpm.
+on:
+  push:
+    paths:
+      - "adk-agents/**"
+      - ".github/workflows/adk-agents-ci.yml"
+  pull_request:
+    paths:
+      - "adk-agents/**"
+      - ".github/workflows/adk-agents-ci.yml"
+
+defaults:
+  run:
+    working-directory: adk-agents
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv pip install --system -e ".[dev]"
+
+      - name: Ruff (lint + format check)
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Pytest
+        run: pytest -q

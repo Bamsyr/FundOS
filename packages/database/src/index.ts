@@ -1,27 +1,17 @@
 import { PrismaClient } from '@prisma/client';
+import { auditLogExtension, extractTraceId, traceStorage } from './middleware/audit-log.js';
 import { softDeleteExtension } from './middleware/soft-delete.js';
-import { auditLogExtension, traceStorage, extractTraceId } from './middleware/audit-log.js';
 
-const basePrisma = new PrismaClient({
-  datasources: {
-    db: {
-      url: process.env.DATABASE_URL,
-    },
-  },
-});
+// DATABASE_URL is read from the schema's env() by default.
+const basePrisma = new PrismaClient();
 
-const basePrismaReadonly = new PrismaClient({
-  datasources: {
-    db: {
-      url: process.env.DATABASE_REPLICA_URL || process.env.DATABASE_URL,
-    },
-  },
-});
+const replicaUrl = process.env.DATABASE_REPLICA_URL ?? process.env.DATABASE_URL;
+const basePrismaReadonly = replicaUrl
+  ? new PrismaClient({ datasources: { db: { url: replicaUrl } } })
+  : new PrismaClient();
 
 // Important: Extensions should be applied to the client instance
-export const prisma = basePrisma
-  .$extends(softDeleteExtension)
-  .$extends(auditLogExtension);
+export const prisma = basePrisma.$extends(softDeleteExtension).$extends(auditLogExtension);
 
 export const prismaReadonly = basePrismaReadonly
   .$extends(softDeleteExtension)

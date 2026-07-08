@@ -61,7 +61,6 @@ fundos/
 │  ├─ web-investor/             # Front Next.js — investisseurs
 │  ├─ web-admin/                # Front Next.js — console ops/compliance
 │  ├─ api-gateway/              # Point d'entrée public (auth, rate limit, routage)
-│  ├─ orchestrator/             # Coordination des pipelines multi-agents
 │  ├─ agent-ingestion/          # Parsing docs, CSV, OCR, extraction
 │  ├─ agent-profile/            # Normalisation des profils founder/investor
 │  ├─ agent-matching/           # Matching embeddings + ranking (Vector Search)
@@ -98,6 +97,7 @@ fundos/
 │  ├─ tsconfig/                 # Presets TypeScript partagés
 │  └─ eslint-config/            # Règles ESLint complémentaires
 │
+├─ adk-agents/                  # Orchestrator Python sur Google ADK (pont HTTP vers les agents TS)
 ├─ infra/                       # Terraform, Docker, scripts d'exploitation
 ├─ tooling/                     # Générateurs, codemods, helpers CI
 ├─ docs/                        # Architecture, ADR, API, runbooks, sécurité
@@ -194,7 +194,7 @@ apps/web-<audience>/
 
 ## Apps backend (NestJS + Fastify)
 
-Les 16 backends (`api-gateway`, `orchestrator`, `agent-*`, `*-service`, `onchain-listener`) partagent le même squelette :
+Les 15 backends (`api-gateway`, `agent-*`, `*-service`, `onchain-listener`) partagent le même squelette (l'orchestrator a migré vers `adk-agents/`, un service Python sur Google ADK — voir `adk-agents/README.md`) :
 
 ```text
 apps/<service>/
@@ -224,7 +224,7 @@ apps/<service>/
 
 | Service | Dépendances supplémentaires | Pourquoi |
 | --- | --- | --- |
-| `orchestrator`, `agent-ingestion`, `agent-profile`, `agent-matching`, `agent-recommendation` | `@fundos/ai`, `@fundos/vector-search` | Appels LLM + recherche vectorielle |
+| `agent-ingestion`, `agent-profile`, `agent-matching`, `agent-recommendation` | `@fundos/ai`, `@fundos/vector-search` | Appels LLM + recherche vectorielle |
 | `agent-market-research` | + `@fundos/market-data` | Normalisation des données de marché |
 | `agent-scoring` | + `@fundos/analytics`, BigQuery | Écriture des scores dans BigQuery |
 | `agent-investor-confidence` | `@fundos/ai`, `@fundos/analytics` | Résumé narratif + analytics |

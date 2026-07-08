@@ -1,3 +1,4 @@
+import { type VariantProps, cva } from 'class-variance-authority';
 /**
  * FundOS UI — Button
  * Source of truth: FRONTEND_DESIGN_SYSTEM.md § 3.1 Button System
@@ -6,9 +7,8 @@
  * Sizes:      sm | md | lg
  * States:     default | hover | focus | active | loading | disabled
  */
-import * as React from 'react'
-import { cva, type VariantProps } from 'class-variance-authority'
-import { cn } from '../../lib/utils'
+import * as React from 'react';
+import { cn } from '../../../lib/utils';
 
 const buttonVariants = cva(
   [
@@ -54,11 +54,7 @@ const buttonVariants = cva(
           'shadow-xs',
         ],
         /** Inline text link */
-        link: [
-          'text-[--color-primary] underline-offset-4',
-          'hover:underline',
-          'p-0 h-auto',
-        ],
+        link: ['text-[--color-primary] underline-offset-4', 'hover:underline', 'p-0 h-auto'],
       },
       size: {
         sm: 'h-9 px-3 text-sm rounded-md',
@@ -73,21 +69,32 @@ const buttonVariants = cva(
       variant: 'primary',
       size: 'md',
     },
-  }
-)
+  },
+);
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
-  loading?: boolean
-  leftIcon?: React.ReactNode
-  rightIcon?: React.ReactNode
+  loading?: boolean;
+  leftIcon?: React.ReactNode;
+  rightIcon?: React.ReactNode;
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
-    { className, variant, size, fullWidth, loading, leftIcon, rightIcon, children, disabled, ...props },
-    ref
+    {
+      className,
+      variant,
+      size,
+      fullWidth,
+      loading,
+      leftIcon,
+      rightIcon,
+      children,
+      disabled,
+      ...props
+    },
+    ref,
   ) => {
     return (
       <button
@@ -105,14 +112,14 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {children}
         {!loading && rightIcon && <span className="shrink-0">{rightIcon}</span>}
       </button>
-    )
-  }
-)
-Button.displayName = 'Button'
+    );
+  },
+);
+Button.displayName = 'Button';
 
 // — Inline Spinner (avoids circular dep)
 function Spinner({ size, className }: { size?: 'sm' | 'md'; className?: string }) {
-  const s = size === 'sm' ? 'w-4 h-4' : 'w-5 h-5'
+  const s = size === 'sm' ? 'w-4 h-4' : 'w-5 h-5';
   return (
     <svg
       className={cn('animate-spin', s, className)}
@@ -122,9 +129,13 @@ function Spinner({ size, className }: { size?: 'sm' | 'md'; className?: string }
       aria-hidden="true"
     >
       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+      <path
+        className="opacity-75"
+        fill="currentColor"
+        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+      />
     </svg>
-  )
+  );
 }
 
-export { buttonVariants }
+export { buttonVariants };

@@ -4,7 +4,7 @@
 export async function paginate<T>(
   model: any,
   args: any = {},
-  options: { limit?: number; cursor?: string; direction?: 'asc' | 'desc' } = {}
+  options: { limit?: number; cursor?: string; direction?: 'asc' | 'desc' } = {},
 ) {
   const limit = options.limit || 20;
   const direction = options.direction || 'desc';

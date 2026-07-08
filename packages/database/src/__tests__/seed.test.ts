@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 // We mock the database exports
 vi.mock('../index.js', () => {
@@ -15,8 +15,8 @@ vi.mock('../index.js', () => {
       },
       auditLog: {
         create: vi.fn(),
-      }
-    }
+      },
+    },
   };
 });
 
@@ -27,9 +27,12 @@ import { prisma } from '../index.js';
 describe('Database Seed Validation', () => {
   it('demo accounts exist after seed', async () => {
     (prisma.user.findUnique as any).mockImplementation(({ where }: any) => {
-      if (where.email === 'yassine@fundos.io') return Promise.resolve({ email: 'yassine@fundos.io', role: 'FOUNDER' });
-      if (where.email === 'sarah@fundos.io') return Promise.resolve({ email: 'sarah@fundos.io', role: 'INVESTOR' });
-      if (where.email === 'omar@fundos.io') return Promise.resolve({ email: 'omar@fundos.io', role: 'INVESTOR' });
+      if (where.email === 'yassine@fundos.io')
+        return Promise.resolve({ email: 'yassine@fundos.io', role: 'FOUNDER' });
+      if (where.email === 'sarah@fundos.io')
+        return Promise.resolve({ email: 'sarah@fundos.io', role: 'INVESTOR' });
+      if (where.email === 'omar@fundos.io')
+        return Promise.resolve({ email: 'omar@fundos.io', role: 'INVESTOR' });
       return Promise.resolve(null);
     });
 
@@ -45,22 +48,24 @@ describe('Database Seed Validation', () => {
   it('campaigns are seeded with correct scores', async () => {
     (prisma.campaign.findMany as any).mockResolvedValue([
       { slug: 'fundos-seed', confidenceScore: 84.2 },
-      { slug: 'harvest-ai', confidenceScore: 72.1 }
+      { slug: 'harvest-ai', confidenceScore: 72.1 },
     ]);
 
     const campaigns = await prisma.campaign.findMany();
     expect(campaigns).toHaveLength(2);
-    expect(campaigns.find(c => c.slug === 'fundos-seed')?.confidenceScore).toBe(84.2);
+    expect(campaigns.find((c: { slug: string }) => c.slug === 'fundos-seed')?.confidenceScore).toBe(
+      84.2,
+    );
   });
 
   it('investments are tracked', async () => {
     (prisma.investment.findMany as any).mockResolvedValue([
       { amount: 10000, status: 'SETTLED' },
-      { amount: 2500, status: 'ESCROWED' }
+      { amount: 2500, status: 'ESCROWED' },
     ]);
 
     const investments = await prisma.investment.findMany();
     expect(investments).toHaveLength(2);
-    expect(Number(investments[0].amount)).toBe(10000);
+    expect(Number(investments[0]?.amount)).toBe(10000);
   });
 });

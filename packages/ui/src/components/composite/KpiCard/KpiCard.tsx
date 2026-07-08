@@ -5,24 +5,24 @@
  * Used in: Dashboard overview page, Portfolio summary row
  * Shows: metric label, value, delta, optional sparkline
  */
-import * as React from 'react'
-import { cn } from '../../lib/utils'
+import type * as React from 'react';
+import { cn } from '../../../lib/utils';
 
 export type KpiDelta = {
-  value: string
-  direction: 'up' | 'down' | 'neutral'
-  label?: string
-}
+  value: string;
+  direction: 'up' | 'down' | 'neutral';
+  label?: string;
+};
 
 export interface KpiCardProps extends React.HTMLAttributes<HTMLDivElement> {
-  label: string
-  value: string
-  delta?: KpiDelta
-  prefix?: string
-  suffix?: string
-  loading?: boolean
+  label: string;
+  value: string;
+  delta?: KpiDelta;
+  prefix?: string;
+  suffix?: string;
+  loading?: boolean;
   /** Optional sparkline element (e.g. a small recharts LineChart) */
-  sparkline?: React.ReactNode
+  sparkline?: React.ReactNode;
 }
 
 export function KpiCard({
@@ -41,7 +41,7 @@ export function KpiCard({
       className={cn(
         'flex flex-col gap-3 rounded-xl border border-[--color-border] bg-[--color-surface]',
         'p-5 shadow-xs',
-        className
+        className,
       )}
       {...props}
     >
@@ -76,28 +76,46 @@ export function KpiCard({
           <span
             className={cn(
               'font-medium',
-              delta.direction === 'up'   && 'text-[--color-success-fg]',
+              delta.direction === 'up' && 'text-[--color-success-fg]',
               delta.direction === 'down' && 'text-[--color-danger-fg]',
               delta.direction === 'neutral' && 'text-[--color-text-tertiary]',
             )}
           >
             {delta.value}
           </span>
-          {delta.label && (
-            <span className="text-[--color-text-tertiary]">{delta.label}</span>
-          )}
+          {delta.label && <span className="text-[--color-text-tertiary]">{delta.label}</span>}
         </div>
       )}
     </div>
-  )
+  );
 }
 
 function DeltaIcon({ direction }: { direction: KpiDelta['direction'] }) {
   if (direction === 'up') {
-    return <svg className="w-3 h-3 text-[--color-success]" viewBox="0 0 12 12" fill="currentColor" aria-hidden><path d="M6 2L11 9H1L6 2z"/></svg>
+    return (
+      <svg
+        className="w-3 h-3 text-[--color-success]"
+        viewBox="0 0 12 12"
+        fill="currentColor"
+        aria-hidden
+      >
+        <path d="M6 2L11 9H1L6 2z" />
+      </svg>
+    );
   }
   if (direction === 'down') {
-    return <svg className="w-3 h-3 text-[--color-danger]" viewBox="0 0 12 12" fill="currentColor" aria-hidden><path d="M6 10L1 3H11L6 10z"/></svg>
+    return (
+      <svg
+        className="w-3 h-3 text-[--color-danger]"
+        viewBox="0 0 12 12"
+        fill="currentColor"
+        aria-hidden
+      >
+        <path d="M6 10L1 3H11L6 10z" />
+      </svg>
+    );
   }
-  return <span className="w-3 h-3 inline-block border-t-2 border-[--color-text-disabled]" aria-hidden />
+  return (
+    <span className="w-3 h-3 inline-block border-t-2 border-[--color-text-disabled]" aria-hidden />
+  );
 }
