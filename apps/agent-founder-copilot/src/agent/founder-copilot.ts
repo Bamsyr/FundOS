@@ -381,14 +381,28 @@ export function extractParams(message: string): FounderParams {
 export function paramsFromDocument(text: string): FounderParams {
   const p: FounderParams = { ...extractParams(text) };
 
-  /** First `Label: value` line matching any of the given labels. */
+  // Every label we recognise — used as value delimiters so a match stops at the
+  // next field even when PDF text extraction collapses everything onto one line
+  // (unpdf/pdf.js frequently drops the layout newlines).
+  const ALL_LABELS =
+    'company name|company|société|societe|entreprise|legal name|project name|startup name|' +
+    'venture|project|projet|title|titre|sector|secteur|industry|industrie|vertical|market|' +
+    'stage|round|phase|étape|etape|funding target|target|raising|raise|amount|montant|objectif|' +
+    'ask|seeking|e-mail|email|contact name|contact|courriel|website|site|url|web|founder|' +
+    'fondateur|fondatrice|ceo|porteur|description|summary|overview|about|pitch|résumé|resume|' +
+    'présentation|one-liner|tagline|elevator pitch|traction';
+
+  /** Value of the first matching `Label: value`, bounded by the next known label. */
   const field = (labels: string[]): string | undefined => {
-    for (const label of labels) {
-      const m = text.match(new RegExp(`^\\s*${label}\\s*[:\\-–]\\s*(.+)$`, 'im'));
-      const v = m?.[1]?.trim().replace(/\s{2,}/g, ' ');
-      if (v) return v;
-    }
-    return undefined;
+    const re = new RegExp(
+      `\\b(?:${labels.join('|')})\\s*[:\\-–]\\s*(.*?)\\s*(?=\\b(?:${ALL_LABELS})\\s*[:\\-–]|[\\n\\r]|$)`,
+      'is',
+    );
+    const v = text
+      .match(re)?.[1]
+      ?.trim()
+      .replace(/\s{2,}/g, ' ');
+    return v || undefined;
   };
 
   const title = field([
