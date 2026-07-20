@@ -1,6 +1,6 @@
 'use client';
 
-import { FileUp, LayoutGrid, LogOut, Rocket, Sparkles, Wand2 } from 'lucide-react';
+import { FileUp, ImageIcon, LayoutGrid, LogOut, Rocket, Sparkles, Wand2 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -17,6 +17,7 @@ const LINKS = [
   { href: '/import', label: 'Import', icon: FileUp },
   { href: '/studio', label: 'Studio', icon: Wand2 },
   { href: '/projects', label: 'Projects', icon: LayoutGrid },
+  { href: '/visuals', label: 'Visuals', icon: ImageIcon },
 ];
 
 export function FounderNav() {

@@ -1,3 +1,6 @@
+import { createReadStream, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { isAllowedImageUrl } from '@fundos/ai';
 import { verifyJwt } from '@fundos/auth';
 import { createAgentServer } from '@fundos/runtime';
 import {
@@ -21,6 +24,8 @@ import {
   paramsFromDocument,
   runFounderStream,
 } from './agent/founder-copilot.js';
+import { generateImageProposals } from './agent/visuals.js';
+import { mediaDir, storeImageFromUrl } from './agent/storage.js';
 
 /** Resolve the authenticated founderId from a Bearer JWT (token or DB lookup). */
 async function founderIdFromAuth(authHeader: string | undefined): Promise<string | undefined> {
@@ -113,6 +118,157 @@ async function bootstrap() {
     }
     const out = await findMatchingInvestors({ campaignId, sectors: body.sectors });
     return reply.send({ ...out, campaignId });
+  });
+
+  /**
+   * POST /images — propose AI-generated cover visuals for a project (no writes).
+   * Body: { campaignId? , title?, description?, sector?, keywords?, count? }
+   * When a campaignId is given (and owned by the founder), its fields seed the
+   * concepts. → { proposals: [{ id, style, prompt, url }], campaignId }
+   */
+  server.post('/images', async (request, reply) => {
+    const body = (request.body ?? {}) as {
+      campaignId?: string;
+      title?: string;
+      description?: string;
+      sector?: string;
+      keywords?: string[];
+      count?: number;
+    };
+    const founderId = await founderIdFromAuth(request.headers.authorization);
+
+    let seed = {
+      title: body.title,
+      description: body.description,
+      sector: body.sector,
+      keywords: body.keywords,
+    };
+    // Prefer the real project fields when a campaign is referenced and owned.
+    if (body.campaignId) {
+      try {
+        const { prisma } = await import('@fundos/database');
+        const c = await prisma.campaign.findUnique({
+          where: { id: body.campaignId },
+          select: { title: true, description: true, stage: true, keywords: true, founderId: true },
+        });
+        // Only seed from the project when the caller owns it (don't expose a
+        // DRAFT project's fields to an unauthenticated/other founder).
+        if (c && founderId && c.founderId === founderId) {
+          seed = {
+            title: body.title ?? c.title,
+            description: body.description ?? c.description,
+            sector: body.sector ?? c.keywords?.[0],
+            keywords: body.keywords ?? c.keywords,
+          };
+        }
+      } catch {
+        // fall back to whatever the body provided
+      }
+    }
+
+    // Sanitize/bound the seed so a malformed or oversized body can't produce a
+    // giant model prompt or type errors (fields may come straight from the user).
+    const str = (v: unknown, max: number): string | undefined => {
+      if (typeof v !== 'string') return undefined;
+      const t = v.trim();
+      return t ? t.slice(0, max) : undefined;
+    };
+    const cleanSeed = {
+      title: str(seed.title, 120),
+      description: str(seed.description, 1200),
+      sector: str(seed.sector, 60),
+      keywords: Array.isArray(seed.keywords)
+        ? seed.keywords
+            .filter((k): k is string => typeof k === 'string')
+            .map((k) => k.slice(0, 40))
+            .slice(0, 12)
+        : undefined,
+    };
+
+    const count = Math.min(Math.max(Number(body.count) || 4, 1), 6);
+    const proposals = await generateImageProposals(cleanSeed, count);
+    return reply.send({ proposals, campaignId: body.campaignId });
+  });
+
+  /**
+   * POST /images/select — save the chosen visual as the project cover (WRITE).
+   * Body: { campaignId, imageUrl } → { ok, campaignId, imageUrl }
+   * Ownership is enforced: the campaign must belong to the authenticated founder.
+   */
+  server.post('/images/select', async (request, reply) => {
+    const body = (request.body ?? {}) as { campaignId?: string; imageUrl?: string };
+    const founderId = await founderIdFromAuth(request.headers.authorization);
+    // Writing an existing project's cover requires a signed-in founder — unlike
+    // the onboarding flow, there is no "create on the fly" here.
+    if (!founderId) {
+      return reply.status(401).send({ ok: false, error: 'authentication required' });
+    }
+    if (typeof body.campaignId !== 'string' || typeof body.imageUrl !== 'string') {
+      return reply.status(400).send({ ok: false, error: 'campaignId and imageUrl are required' });
+    }
+    // Only accept image URLs from an allowed provider host — the value is stored
+    // and later rendered in investors' browsers (no arbitrary/SSRF URLs).
+    if (!isAllowedImageUrl(body.imageUrl)) {
+      return reply
+        .status(400)
+        .send({ ok: false, error: 'imageUrl must be an https image from an allowed provider' });
+    }
+    try {
+      const { prisma } = await import('@fundos/database');
+      const c = await prisma.campaign.findUnique({
+        where: { id: body.campaignId },
+        select: { founderId: true },
+      });
+      if (!c) return reply.status(404).send({ ok: false, error: 'project not found' });
+      if (c.founderId !== founderId) {
+        return reply.status(403).send({ ok: false, error: 'not your project' });
+      }
+      // Persist the image on our own storage (GCS in prod, local in dev) so the
+      // cover no longer depends on the provider re-rendering it. Falls back to
+      // the source URL if storage is unavailable.
+      const stored = await storeImageFromUrl(body.imageUrl, body.campaignId);
+      const updated = await prisma.campaign.update({
+        where: { id: body.campaignId },
+        data: { imageUrl: stored.url },
+        select: { id: true, imageUrl: true },
+      });
+      return reply.send({
+        ok: true,
+        campaignId: updated.id,
+        imageUrl: updated.imageUrl,
+        storage: stored.backend,
+      });
+    } catch (e) {
+      return reply.status(500).send({ ok: false, error: (e as Error).message });
+    }
+  });
+
+  /**
+   * GET /media/:key — serve a locally-stored cover image (dev backend). In prod
+   * images live on GCS and this route is unused. Cross-origin resource policy is
+   * relaxed so the investor app (different origin) can render the <img>.
+   */
+  const MEDIA_TYPES: Record<string, string> = {
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    png: 'image/png',
+    webp: 'image/webp',
+    gif: 'image/gif',
+    avif: 'image/avif',
+  };
+  server.get('/media/:key', async (request, reply) => {
+    const { key } = request.params as { key: string };
+    // Only a plain filename — never a path — so there is no directory traversal.
+    if (!/^[a-zA-Z0-9_.-]+$/.test(key) || key.includes('..')) {
+      return reply.status(400).send({ error: 'bad key' });
+    }
+    const filePath = join(mediaDir(), key);
+    if (!existsSync(filePath)) return reply.status(404).send({ error: 'not found' });
+    const ext = key.split('.').pop()?.toLowerCase() ?? '';
+    reply.header('cross-origin-resource-policy', 'cross-origin');
+    reply.header('cache-control', 'public, max-age=31536000, immutable');
+    reply.type(MEDIA_TYPES[ext] ?? 'application/octet-stream');
+    return reply.send(createReadStream(filePath));
   });
 
   /**

@@ -193,6 +193,9 @@ model Campaign {
   // AI-extracted keywords/tags for referencing & cross-agent search
   keywords        String[]       @default([])
 
+  // AI-generated cover image chosen by the founder (see agent-founder /images)
+  imageUrl        String?
+
   // Tokenization
   isTokenized     Boolean        @default(false)
   tokenAddress    String?

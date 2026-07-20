@@ -81,6 +81,9 @@ async function streamTurn(
   body: Record<string, unknown>,
   onToken?: (t: string) => void,
 ): Promise<StreamedTurn> {
+  // Overall per-turn deadline so a stuck/hung stream can't block forever.
+  // Generous by default because local CPU inference is slow (see OLLAMA_TIMEOUT_MS).
+  const timeoutMs = Number(process.env.OLLAMA_TIMEOUT_MS) || 300_000;
   const res = await fetch(`${baseUrl}/chat/completions`, {
     method: 'POST',
     headers: {
@@ -88,6 +91,7 @@ async function streamTurn(
       ...(apiKey ? { authorization: `Bearer ${apiKey}` } : {}),
     },
     body: JSON.stringify({ ...body, stream: true }),
+    signal: AbortSignal.timeout(timeoutMs),
   });
 
   if (!res.ok || !res.body) {

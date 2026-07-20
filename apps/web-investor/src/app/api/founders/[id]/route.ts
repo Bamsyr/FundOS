@@ -35,6 +35,7 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
             targetAmount: true,
             currency: true,
             keywords: true,
+            imageUrl: true,
           },
         },
       },
@@ -63,6 +64,7 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
         target: Number(c.targetAmount),
         currency: c.currency,
         keywords: c.keywords,
+        imageUrl: c.imageUrl,
       })),
     });
   } catch (e) {

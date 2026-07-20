@@ -41,6 +41,7 @@ export async function GET(req: NextRequest) {
         raisedAmount: true,
         targetAmount: true,
         keywords: true,
+        imageUrl: true,
         createdAt: true,
       },
     });
@@ -55,6 +56,7 @@ export async function GET(req: NextRequest) {
         status: c.status,
         stage: c.stage,
         keywords: c.keywords,
+        imageUrl: c.imageUrl,
         raised: Number(c.raisedAmount),
         target: Number(c.targetAmount),
         createdAt: c.createdAt.toISOString(),

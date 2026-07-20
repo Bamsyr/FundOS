@@ -13,6 +13,7 @@ interface DiscoverProject {
   description: string;
   stage: string;
   keywords: string[];
+  imageUrl: string | null;
   target: number;
   raised: number;
   currency: string;
@@ -196,9 +197,23 @@ function fmtAmount(n: number, currency: string) {
 }
 
 function DealCard({ project }: { project: DiscoverProject }) {
-  const { title, description, stage, signal, progress, scored, company, target, currency } = project;
+  const { title, description, stage, signal, progress, scored, company, target, currency, imageUrl } =
+    project;
+  const [imgOk, setImgOk] = useState(true);
   return (
     <Card className="group flex flex-col p-6 h-full border border-border-default hover:border-accent-primary/20 transition-all">
+      {imageUrl && imgOk && (
+        <div className="-mx-6 -mt-6 mb-4 aspect-[16/7] overflow-hidden rounded-t-[inherit] bg-surface-muted">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={imageUrl}
+            alt={title}
+            loading="lazy"
+            onError={() => setImgOk(false)}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        </div>
+      )}
       <div className="flex justify-between items-start mb-6">
         <div className="h-12 w-12 rounded-small bg-surface-muted flex items-center justify-center font-bold text-accent-primary text-h4">
           {title[0]?.toUpperCase() ?? '?'}
