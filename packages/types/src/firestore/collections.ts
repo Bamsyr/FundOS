@@ -7,4 +7,4 @@ export const COLLECTIONS = {
   BRIEF_CACHE: 'brief_cache',
 } as const;
 
-export type CollectionName = typeof COLLECTIONS[keyof typeof COLLECTIONS];
+export type CollectionName = (typeof COLLECTIONS)[keyof typeof COLLECTIONS];

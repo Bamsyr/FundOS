@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
 import { AppShell } from '@/components/layout/app-shell';
-import { colors, typography, spacing, radius, shadows } from '@fundos/design-system';
+import { colors, radius, shadows, spacing, typography } from '@fundos/design-system';
+import React from 'react';
 
 export default function DevTokensPage() {
   return (
@@ -45,7 +45,10 @@ export default function DevTokensPage() {
           <h2 className="text-h2 font-display font-semibold mb-8 border-b pb-4">Typography</h2>
           <div className="space-y-6">
             {Object.keys(typography.sizes).map((size) => (
-              <div key={size} className="flex items-baseline gap-8 border-b border-surface-muted pb-4">
+              <div
+                key={size}
+                className="flex items-baseline gap-8 border-b border-surface-muted pb-4"
+              >
                 <span className="w-40 text-caption text-text-tertiary font-mono">{size}</span>
                 <span className={`text-${size}`}>The quick brown fox jumps over the lazy dog</span>
               </div>
@@ -71,7 +74,9 @@ export default function DevTokensPage() {
             {Object.keys(radius).map((r) => (
               <div key={r} className="flex flex-col gap-2">
                 <div className={`h-20 w-full bg-accent-primary rounded-${r}`} />
-                <span className="text-caption font-mono">{r}: {radius[r as keyof typeof radius]}</span>
+                <span className="text-caption font-mono">
+                  {r}: {radius[r as keyof typeof radius]}
+                </span>
               </div>
             ))}
           </div>

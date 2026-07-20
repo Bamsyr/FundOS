@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '@prisma/client';
 
 /**
  * Transaction wrapper with retry logic for P2034 (Transaction failed due to a write conflict or a deadlock).
@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client';
 export async function withTransaction<T>(
   prisma: PrismaClient,
   fn: (tx: any) => Promise<T>,
-  retries = 3
+  retries = 3,
 ): Promise<T> {
   let lastError: any;
 
@@ -17,7 +17,7 @@ export async function withTransaction<T>(
       lastError = error;
       if (error.code === 'P2034') {
         // Wait a bit before retrying
-        await new Promise(resolve => setTimeout(resolve, Math.random() * 100));
+        await new Promise((resolve) => setTimeout(resolve, Math.random() * 100));
         continue;
       }
       throw error;

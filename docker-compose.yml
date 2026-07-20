@@ -1,0 +1,40 @@
+## FundOS local infrastructure — Postgres + Redis.
+## Usage:
+##   docker compose up -d
+##   pnpm --filter @fundos/database db:setup   # migrate + seed
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: fundos-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fundos
+      POSTGRES_PASSWORD: fundos
+      POSTGRES_DB: fundos
+    ports:
+      - '5432:5432'
+    volumes:
+      - fundos_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U fundos -d fundos']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: fundos-redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    volumes:
+      - fundos_redisdata:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  fundos_pgdata:
+  fundos_redisdata:

@@ -1,0 +1,33 @@
+{
+  "name": "@fundos/agent-founder-copilot",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "tsup src/main.ts --format esm --clean",
+    "start": "node dist/main.js",
+    "lint": "biome check .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "clean": "rm -rf dist .turbo"
+  },
+  "dependencies": {
+    "@fundos/ai": "workspace:*",
+    "@fundos/auth": "workspace:*",
+    "@fundos/database": "workspace:*",
+    "@fundos/runtime": "workspace:*",
+    "@google-cloud/storage": "^7.7.0",
+    "bcryptjs": "^2.4.3",
+    "fastify": "^5.3.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.15.0",
+    "tsup": "^8.5.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.0"
+  }
+}

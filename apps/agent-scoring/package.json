@@ -54,7 +54,8 @@
     "@fundos/vector-search": "workspace:*",
     "@fundos/analytics": "workspace:*",
     "@google-cloud/bigquery": "^7.9.0",
-    "@fundos/runtime": "workspace:*"
+    "@fundos/runtime": "workspace:*",
+    "@fundos/mcp": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",

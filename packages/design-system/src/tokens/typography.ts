@@ -4,8 +4,9 @@
  */
 export const typography = {
   fonts: {
-    display: 'var(--font-display), -apple-system, BlinkMacSystemFont, sans-serif',
-    body: 'var(--font-body), Inter, sans-serif',
+    display: "var(--font-display), Sora, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    body: 'var(--font-body), Sora, Inter, -apple-system, sans-serif',
+    mono: "var(--font-mono), 'JetBrains Mono', 'SF Mono', ui-monospace, monospace",
   },
   sizes: {
     'display-xl': ['48px', { lineHeight: '56px', fontWeight: '600' }] as [string, any],

@@ -1,4 +1,2 @@
-export * from './components/primitives';
-export * from './components/composites';
-export * from './components/layout';
+export * from './components';
 export * from './lib/utils';

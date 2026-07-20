@@ -51,8 +51,11 @@
     "rxjs": "^7.8.2",
     "zod": "^3.25.0",
     "@fundos/ai": "workspace:*",
+    "@fundos/mcp": "workspace:*",
     "@fundos/vector-search": "workspace:*",
-    "@fundos/runtime": "workspace:*"
+    "@fundos/runtime": "workspace:*",
+    "@fundos/market-data": "workspace:*",
+    "@fundos/blockchain": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",

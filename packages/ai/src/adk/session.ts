@@ -7,7 +7,7 @@ export class SessionService {
     return null;
   }
 
-  async set(sessionId: string, session: AgentSession, ttlSeconds: number = 86400): Promise<void> {
+  async set(sessionId: string, session: AgentSession, ttlSeconds = 86400): Promise<void> {
     // Stub
   }
 

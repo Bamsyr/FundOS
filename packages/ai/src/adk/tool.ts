@@ -19,8 +19,8 @@ export function createTool<TInput, TOutput>(config: {
   description: string;
   schema: ZodSchema<TInput>;
   handler: (input: TInput, ctx: ToolContext) => Promise<TOutput>;
-  retries?: number;     // default: 2
-  timeout?: number;     // default: 5000ms
+  retries?: number; // default: 2
+  timeout?: number; // default: 5000ms
 }): AdkTool<TInput, TOutput> {
   return {
     ...config,

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 
 export const EventEnvelopeSchema = z.object({
@@ -22,7 +23,7 @@ export function createEventEnvelope<T>(params: {
   data: T;
 }): EventEnvelope<T> {
   return {
-    id: crypto.randomUUID(),
+    id: randomUUID(),
     source: params.source,
     type: params.type,
     subject: params.subject,

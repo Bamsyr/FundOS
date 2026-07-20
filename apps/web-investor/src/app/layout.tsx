@@ -1,21 +1,22 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
-import localFont from 'next/font/local';
+import { JetBrains_Mono, Sora } from 'next/font/google';
 import './globals.css';
-import { cn } from '@fundos/ui';
 
-const inter = Inter({
+// Sora drives both display and body — geometric, modern, highly legible.
+const sora = Sora({
   subsets: ['latin'],
-  variable: '--font-body',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-sora',
+  display: 'swap',
 });
 
-// Note: In a real environment, we would have the Satoshi woff2 file.
-// For now, we'll fallback to sans-serif if it's missing, or use Inter as display too.
-// For this environment, we'll use Inter for both display and body
-// since we don't have the Satoshi woff2 file available.
-const satoshi = {
-  variable: '--font-display',
-};
+// JetBrains Mono for code / dense numeric contexts.
+const jetbrains = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-jetbrains',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'FundOS Investor | Confidence Meets Opportunity',
@@ -28,10 +29,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn(inter.variable, satoshi.variable)}>
-      <body className="bg-surface-app text-text-primary font-body antialiased">
-        {children}
-      </body>
+    <html lang="en" className={`${sora.variable} ${jetbrains.variable}`}>
+      <body className="font-body antialiased">{children}</body>
     </html>
   );
 }

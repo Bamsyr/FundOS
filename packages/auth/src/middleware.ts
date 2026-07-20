@@ -1,4 +1,4 @@
-import type { FastifyRequest, FastifyReply, FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { verifyJwt } from './jwt.js';
 
 declare module 'fastify' {
@@ -28,7 +28,9 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
 export function isRole(role: 'investor' | 'founder' | 'admin') {
   return async (request: FastifyRequest, reply: FastifyReply) => {
     if (request.user?.role !== role) {
-      reply.status(403).send({ error: 'Forbidden', message: `Insufficient permissions. Required role: ${role}` });
+      reply
+        .status(403)
+        .send({ error: 'Forbidden', message: `Insufficient permissions. Required role: ${role}` });
     }
   };
 }

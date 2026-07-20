@@ -1,8 +1,7 @@
-// import { Agent } from '@google-cloud/adk';
-import { createGeminiClient } from '@fundos/ai';
+import { createEssentialAgent } from '@fundos/mcp';
+import { systemPrompt } from './prompts/system.prompt';
 import { InputSchema } from './schemas/input.schema';
 import { OutputSchema } from './schemas/output.schema';
-import { systemPrompt } from './prompts/system.prompt';
 
 export const agent = {
   name: 'agent-profile',
@@ -11,5 +10,8 @@ export const agent = {
   outputSchema: OutputSchema,
   systemPrompt,
 };
+
+/** LLM-backed agent (Claude or Gemini) preloaded with the MCP essential tools. */
+export const llmAgent = createEssentialAgent({ name: 'agent-profile', system: systemPrompt });
 
 console.log('ADK Agent "agent-profile" initialized');

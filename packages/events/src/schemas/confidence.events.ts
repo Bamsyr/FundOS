@@ -17,11 +17,7 @@ export const ConfidenceUpdatedEventSchema = z.object({
   campaignId: z.string(),
   signal: ConfidenceSignalSchema,
   timestamp: z.string(),
-export const ConfidenceUpdatedEventSchema = z.object({
-  projectId: z.string(),
-  confidenceScore: z.number().min(0).max(100),
-  signals: z.record(z.any()),
-  updatedAt: z.string().datetime(),
 });
 
+export type ConfidenceSignal = z.infer<typeof ConfidenceSignalSchema>;
 export type ConfidenceUpdatedEvent = z.infer<typeof ConfidenceUpdatedEventSchema>;

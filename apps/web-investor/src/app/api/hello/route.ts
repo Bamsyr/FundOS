@@ -1,1 +1,1 @@
-export const GET = () => new Response('Hello')
+export const GET = () => new Response('Hello');

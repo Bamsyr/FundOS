@@ -2,6 +2,7 @@
   "name": "@fundos/design-system",
   "version": "0.1.0",
   "description": "FundOS design tokens, Tailwind preset, and global styles",
+  "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {

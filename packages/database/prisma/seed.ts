@@ -1,5 +1,16 @@
-import { PrismaClient, UserRole, InvestorTier, CampaignStatus, PaymentRail, InvestmentStatus, DocumentType, NotificationLevel, KycStatus } from '@prisma/client';
-import bcrypt from 'bcrypt';
+import {
+  CampaignStatus,
+  DocumentType,
+  InvestmentStatus,
+  InvestorTier,
+  KycStatus,
+  NotificationChannel,
+  NotificationLevel,
+  PaymentRail,
+  PrismaClient,
+  UserRole,
+} from '@prisma/client';
+import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
@@ -28,10 +39,10 @@ async function main() {
           bio: 'Building the future of startup financing.',
           website: 'https://fundos.io',
           credibilityScore: 88.5,
-        }
-      }
+        },
+      },
     },
-    include: { founderProfile: true }
+    include: { founderProfile: true },
   });
 
   // Investor 1: Sarah
@@ -53,15 +64,25 @@ async function main() {
           wallets: {
             createMany: {
               data: [
-                { rail: PaymentRail.EUR_FIAT, address: 'FR7630006000012345678901234', isVerified: true, balance: 50000 },
-                { rail: PaymentRail.USDC, address: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F', isVerified: true, balance: 10000 }
-              ]
-            }
-          }
-        }
-      }
+                {
+                  rail: PaymentRail.EUR_FIAT,
+                  address: 'FR7630006000012345678901234',
+                  isVerified: true,
+                  balance: 50000,
+                },
+                {
+                  rail: PaymentRail.USDC,
+                  address: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+                  isVerified: true,
+                  balance: 10000,
+                },
+              ],
+            },
+          },
+        },
+      },
     },
-    include: { investorProfile: true }
+    include: { investorProfile: true },
   });
 
   // Investor 2: Omar
@@ -85,13 +106,13 @@ async function main() {
               rail: PaymentRail.EUR_FIAT,
               address: 'MA64000100001234567890123456',
               isVerified: true,
-              balance: 5000
-            }
-          }
-        }
-      }
+              balance: 5000,
+            },
+          },
+        },
+      },
     },
-    include: { investorProfile: true }
+    include: { investorProfile: true },
   });
 
   // --- Campaigns ---
@@ -115,11 +136,15 @@ async function main() {
           data: [
             { score: 61.0, dimension: 'overall', reason: 'Initial submission' },
             { score: 74.5, dimension: 'overall', reason: 'Team & Product validated' },
-            { score: 84.2, dimension: 'overall', reason: 'Strong market traction and lead investor joined' }
-          ]
-        }
-      }
-    }
+            {
+              score: 84.2,
+              dimension: 'overall',
+              reason: 'Strong market traction and lead investor joined',
+            },
+          ],
+        },
+      },
+    },
   });
 
   const harvestCampaign = await prisma.campaign.upsert({
@@ -137,15 +162,15 @@ async function main() {
       confidenceScore: 72.1,
       confidenceLevel: 'Moderate',
       scoreHistory: {
-        create: { score: 72.1, dimension: 'overall', reason: 'Novel AI approach in AgTech' }
-      }
-    }
+        create: { score: 72.1, dimension: 'overall', reason: 'Novel AI approach in AgTech' },
+      },
+    },
   });
 
   // --- Investments ---
 
   // Sarah on FundOS
-  await prisma.investment.create({
+  const sarahFundos = await prisma.investment.create({
     data: {
       investorId: sarah.investorProfile!.id,
       campaignId: fundosCampaign.id,
@@ -153,16 +178,18 @@ async function main() {
       rail: PaymentRail.EUR_FIAT,
       status: InvestmentStatus.SETTLED,
       txHash: 'tx_sarah_fundos_001',
-      auditLogs: {
-        create: {
-          userId: sarah.id,
-          action: 'CREATE',
-          entity: 'Investment',
-          entityId: 'AUTO', // Will be updated by trigger/logic in real app
-          changes: { amount: 10000 }
-        }
-      }
-    }
+    },
+  });
+
+  // AuditLog relates to User (not Investment) — create it directly.
+  await prisma.auditLog.create({
+    data: {
+      userId: sarah.id,
+      action: 'CREATE',
+      entity: 'Investment',
+      entityId: sarahFundos.id,
+      changes: { amount: 10000 },
+    },
   });
 
   // Sarah on HarvestAI (Escrow)
@@ -177,10 +204,10 @@ async function main() {
       escrow: {
         create: {
           escrowAddress: '0xEscrowContractAddress',
-          status: 'LOCKED'
-        }
-      }
-    }
+          status: 'LOCKED',
+        },
+      },
+    },
   });
 
   // Omar on FundOS (Escrow)
@@ -191,8 +218,8 @@ async function main() {
       amount: 1500,
       rail: PaymentRail.EUR_FIAT,
       status: InvestmentStatus.ESCROWED,
-      txHash: 'tx_omar_fundos_001'
-    }
+      txHash: 'tx_omar_fundos_001',
+    },
   });
 
   // --- Other Data ---
@@ -201,8 +228,8 @@ async function main() {
   await prisma.watchlistItem.createMany({
     data: [
       { investorId: omar.investorProfile!.id, campaignId: fundosCampaign.id },
-      { investorId: omar.investorProfile!.id, campaignId: harvestCampaign.id }
-    ]
+      { investorId: omar.investorProfile!.id, campaignId: harvestCampaign.id },
+    ],
   });
 
   // Notification for Yassine
@@ -212,8 +239,8 @@ async function main() {
       title: 'New Investment',
       message: 'Sarah Martin just invested €10,000 in FundOS Seed!',
       level: NotificationLevel.SUCCESS,
-      channels: [NotificationChannel.SSE, NotificationChannel.EMAIL]
-    }
+      channels: [NotificationChannel.SSE, NotificationChannel.EMAIL],
+    },
   });
 
   console.log('✅ Seed completed successfully.');

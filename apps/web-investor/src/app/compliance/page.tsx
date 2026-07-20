@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
 import { AppShell } from '@/components/layout/app-shell';
-import { Card, Button } from '@fundos/ui';
+import { Button, Card } from '@fundos/ui';
+import type React from 'react';
+import { useState } from 'react';
 
 const CompliancePage: React.FC = () => {
   const [complianceItems] = useState([
@@ -70,31 +71,46 @@ const CompliancePage: React.FC = () => {
         {/* Header */}
         <div className="space-y-2">
           <h1 className="text-h1 font-semibold text-fundos-text-primary">Compliance Center</h1>
-          <p className="text-body text-fundos-text-secondary">Manage your KYC status and privacy settings</p>
+          <p className="text-body text-fundos-text-secondary">
+            Manage your KYC status and privacy settings
+          </p>
         </div>
 
         {/* Overall Status */}
         <Card className="bg-gradient-to-br from-fundos-surface to-fundos-surface-elevated">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-4">
-              <h3 className="text-h4 font-semibold text-fundos-text-primary">Verification Status</h3>
+              <h3 className="text-h4 font-semibold text-fundos-text-primary">
+                Verification Status
+              </h3>
               <div className="space-y-2">
                 <div className="flex items-center gap-3">
                   <div className="w-3 h-3 rounded-full bg-fundos-success" />
-                  <span className="text-body text-fundos-text-secondary">3 of 4 items verified</span>
+                  <span className="text-body text-fundos-text-secondary">
+                    3 of 4 items verified
+                  </span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="w-3 h-3 rounded-full bg-fundos-warning" />
                   <span className="text-body text-fundos-text-secondary">1 item pending</span>
                 </div>
               </div>
-              <Button variant="primary" size="md" className="mt-4">Resume Verification</Button>
+              <Button variant="primary" size="md" className="mt-4">
+                Resume Verification
+              </Button>
             </div>
             <div className="space-y-4 md:border-l border-fundos-border md:pl-8">
-              <h3 className="text-h4 font-semibold text-fundos-text-primary">Next Action Required</h3>
+              <h3 className="text-h4 font-semibold text-fundos-text-primary">
+                Next Action Required
+              </h3>
               <div className="p-4 bg-fundos-surface-muted rounded-lg border border-fundos-border">
-                <p className="text-body font-medium text-fundos-text-primary mb-2">Source of Funds</p>
-                <p className="text-body-s text-fundos-text-secondary">Please upload a recent bank statement to confirm the source of your investment funds</p>
+                <p className="text-body font-medium text-fundos-text-primary mb-2">
+                  Source of Funds
+                </p>
+                <p className="text-body-s text-fundos-text-secondary">
+                  Please upload a recent bank statement to confirm the source of your investment
+                  funds
+                </p>
               </div>
             </div>
           </div>
@@ -111,21 +127,31 @@ const CompliancePage: React.FC = () => {
                 <div className="flex items-start justify-between">
                   <div className="space-y-2">
                     <div className="flex items-center gap-3">
-                      <h4 className="text-body font-semibold text-fundos-text-primary">{item.title}</h4>
-                      <span className={`px-2.5 py-1 rounded-full text-caption font-medium text-white capitalize ${getStatusColor(item.status)}`}>
+                      <h4 className="text-body font-semibold text-fundos-text-primary">
+                        {item.title}
+                      </h4>
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-caption font-medium text-white capitalize ${getStatusColor(item.status)}`}
+                      >
                         {item.status}
                       </span>
                     </div>
                     <p className="text-body-s text-fundos-text-secondary">{item.description}</p>
                     {item.uploadedAt && (
-                      <p className="text-caption text-fundos-text-tertiary">Uploaded {item.uploadedAt}</p>
+                      <p className="text-caption text-fundos-text-tertiary">
+                        Uploaded {item.uploadedAt}
+                      </p>
                     )}
                   </div>
                   {item.status === 'pending' && (
-                    <Button variant="secondary" size="sm">Upload</Button>
+                    <Button variant="secondary" size="sm">
+                      Upload
+                    </Button>
                   )}
                   {item.status === 'verified' && (
-                    <Button variant="ghost" size="sm">✓ Verified</Button>
+                    <Button variant="ghost" size="sm">
+                      ✓ Verified
+                    </Button>
                   )}
                 </div>
               </div>
@@ -137,7 +163,9 @@ const CompliancePage: React.FC = () => {
         <Card padding="none">
           <div className="p-6 border-b border-fundos-border">
             <h3 className="text-h4 font-semibold text-fundos-text-primary">Privacy Settings</h3>
-            <p className="text-body-s text-fundos-text-secondary mt-2">Control how your investment data is shared and aggregated</p>
+            <p className="text-body-s text-fundos-text-secondary mt-2">
+              Control how your investment data is shared and aggregated
+            </p>
           </div>
           <div className="divide-y divide-fundos-border">
             {[
@@ -149,7 +177,8 @@ const CompliancePage: React.FC = () => {
               {
                 id: 'aggregatedContribution',
                 title: 'Aggregated Data',
-                description: 'Allow your investment to contribute to confidence signals (anonymously)',
+                description:
+                  'Allow your investment to contribute to confidence signals (anonymously)',
               },
               {
                 id: 'leadInvestorBadge',
@@ -167,7 +196,10 @@ const CompliancePage: React.FC = () => {
                 description: 'Receive alerts when confidence signals change',
               },
             ].map((setting) => (
-              <div key={setting.id} className="p-6 flex items-start justify-between hover:bg-fundos-surface-muted transition-colors">
+              <div
+                key={setting.id}
+                className="p-6 flex items-start justify-between hover:bg-fundos-surface-muted transition-colors"
+              >
                 <div className="space-y-1">
                   <p className="text-body font-medium text-fundos-text-primary">{setting.title}</p>
                   <p className="text-body-s text-fundos-text-secondary">{setting.description}</p>
@@ -199,12 +231,23 @@ const CompliancePage: React.FC = () => {
             <div className="flex items-start gap-3">
               <span className="text-h3 flex-shrink-0">🔒</span>
               <div className="space-y-2">
-                <h4 className="font-semibold text-fundos-text-primary">How We Protect Your Privacy</h4>
+                <h4 className="font-semibold text-fundos-text-primary">
+                  How We Protect Your Privacy
+                </h4>
                 <ul className="space-y-2 text-body-s text-fundos-text-secondary">
-                  <li>✓ <strong>Identities are hidden</strong> unless you explicitly consent to sharing</li>
-                  <li>✓ <strong>Investment amounts shown in ranges</strong> to protect individual data</li>
-                  <li>✓ <strong>Small groups are masked</strong> to prevent de-anonymization</li>
-                  <li>✓ <strong>Audit trail visible</strong> so you know exactly what data is used</li>
+                  <li>
+                    ✓ <strong>Identities are hidden</strong> unless you explicitly consent to
+                    sharing
+                  </li>
+                  <li>
+                    ✓ <strong>Investment amounts shown in ranges</strong> to protect individual data
+                  </li>
+                  <li>
+                    ✓ <strong>Small groups are masked</strong> to prevent de-anonymization
+                  </li>
+                  <li>
+                    ✓ <strong>Audit trail visible</strong> so you know exactly what data is used
+                  </li>
                 </ul>
               </div>
             </div>
