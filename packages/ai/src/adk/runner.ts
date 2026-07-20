@@ -2,6 +2,7 @@ import { zodToJsonSchema } from 'zod-to-json-schema';
 import type { AdkAgent } from './agent.js';
 import { runClaudeAgent } from './claude.js';
 import { createGeminiClient } from './gemini.js';
+import { runOllamaAgent } from './ollama.js';
 import { resolveProvider } from './provider.js';
 
 export interface RunContext {
@@ -35,6 +36,9 @@ export async function runAgent(
   const provider = resolveProvider({ provider: agent.provider, model: agent.model });
   if (provider === 'claude') {
     return runClaudeAgent(agent, input, ctx);
+  }
+  if (provider === 'ollama') {
+    return runOllamaAgent(agent, input, ctx);
   }
   return runGeminiAgent(agent, input, ctx);
 }

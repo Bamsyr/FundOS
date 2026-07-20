@@ -1,9 +1,67 @@
+'use client';
+
 import { AppShell } from '@/components/layout/app-shell';
 import { Badge, Button, Card, Input, cn } from '@fundos/ui';
-import { CheckCircle2, Filter, Grid, List, MapPin, Search, ShieldCheck, Zap } from 'lucide-react';
+import { CheckCircle2, Grid, MapPin, Search, ShieldCheck, Zap } from 'lucide-react';
 import type React from 'react';
+import { useEffect, useMemo, useState } from 'react';
+
+interface DiscoverProject {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  stage: string;
+  keywords: string[];
+  target: number;
+  raised: number;
+  currency: string;
+  progress: number;
+  founderId: string | null;
+  company: string | null;
+  credibility: number;
+  scored: boolean;
+  signal: number;
+}
 
 export default function DiscoverPage() {
+  const [projects, setProjects] = useState<DiscoverProject[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [q, setQ] = useState('');
+  const [sector, setSector] = useState<string | null>(null);
+
+  // Fetch the live deal flow from the DB (real ACTIVE projects), re-fetching as
+  // the investor searches or filters by sector.
+  useEffect(() => {
+    const ctrl = new AbortController();
+    const params = new URLSearchParams();
+    if (q) params.set('q', q);
+    if (sector) params.set('sector', sector);
+    setLoading(true);
+    const t = setTimeout(() => {
+      fetch(`/api/founders?${params.toString()}`, { signal: ctrl.signal })
+        .then((r) => r.json())
+        .then((d) => setProjects(Array.isArray(d.projects) ? d.projects : []))
+        .catch(() => {})
+        .finally(() => setLoading(false));
+    }, 200);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
+  }, [q, sector]);
+
+  // Sector facets derived from the real keywords in the current deal flow.
+  const sectors = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const p of projects)
+      for (const k of p.keywords) counts.set(k, (counts.get(k) ?? 0) + 1);
+    return [...counts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([label, count]) => ({ label, count }));
+  }, [projects]);
+
   return (
     <AppShell>
       <div className="flex flex-col gap-8">
@@ -13,19 +71,13 @@ export default function DiscoverPage() {
               Discover opportunities
             </h1>
             <p className="text-body-l text-text-secondary mt-2">
-              Research and track live funding rounds with AI-powered signals.
+              Live funding rounds from the platform, with AI-powered signals.
             </p>
           </div>
           <div className="flex gap-3">
-            <Button variant="secondary" size="md">
-              Saved Views
-            </Button>
             <div className="flex border border-border-default rounded-small overflow-hidden">
               <button className="p-2.5 bg-surface-muted text-accent-primary">
                 <Grid className="h-5 w-5" />
-              </button>
-              <button className="p-2.5 bg-white text-text-tertiary hover:text-text-secondary transition-colors">
-                <List className="h-5 w-5" />
               </button>
             </div>
           </div>
@@ -40,88 +92,48 @@ export default function DiscoverPage() {
               </h4>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-tertiary" />
-                <Input className="pl-10 h-10" placeholder="Filter names..." />
+                <Input
+                  className="pl-10 h-10"
+                  placeholder="Filter names…"
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                />
               </div>
             </div>
 
-            <FilterSection title="Sector">
-              <FilterChip label="Fintech" count={12} active />
-              <FilterChip label="AI/ML" count={45} />
-              <FilterChip label="Climate" count={8} />
-              <FilterChip label="Health" count={15} />
-            </FilterSection>
-
-            <FilterSection title="Stage">
-              <FilterChip label="Pre-Seed" count={22} />
-              <FilterChip label="Seed" count={18} active />
-              <FilterChip label="Series A" count={9} />
-              <FilterChip label="Later Stage" count={4} />
-            </FilterSection>
-
-            <FilterSection title="Signal Strength">
-              <FilterChip label="Institutional" count={3} />
-              <FilterChip label="High Momentum" count={12} active />
-              <FilterChip label="Verified Only" count={28} />
-            </FilterSection>
+            {sectors.length > 0 && (
+              <FilterSection title="Sector / Keyword">
+                {sectors.map((s) => (
+                  <FilterChip
+                    key={s.label}
+                    label={s.label}
+                    count={s.count}
+                    active={sector === s.label}
+                    onClick={() => setSector(sector === s.label ? null : s.label)}
+                  />
+                ))}
+              </FilterSection>
+            )}
           </aside>
 
           {/* Main Grid */}
           <main className="flex-1 space-y-6">
-            <div className="grid grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3 gap-6">
-              <DealCard
-                name="PayFlow"
-                thesis="Next-gen stablecoin settlement for B2B cross-border payments."
-                stage="Seed"
-                location="London, UK"
-                score={92}
-                progress={75}
-                isVerified
-              />
-              <DealCard
-                name="NeuraMesh"
-                thesis="Optimized inference engine for edge computing on consumer hardware."
-                stage="Series A"
-                location="San Francisco, CA"
-                score={84}
-                progress={40}
-                isLead
-              />
-              <DealCard
-                name="GreenNode"
-                thesis="Decentralized grid management for micro-renewables."
-                stage="Seed"
-                location="Berlin, DE"
-                score={71}
-                progress={90}
-                isVerified
-              />
-              <DealCard
-                name="OmniHealth"
-                thesis="AI co-pilot for specialized oncology diagnosis."
-                stage="Series B"
-                location="Boston, MA"
-                score={68}
-                progress={15}
-              />
-              <DealCard
-                name="CyberVault"
-                thesis="Zero-knowledge proof encryption for institutional asset custody."
-                stage="Series A"
-                location="Tel Aviv, IL"
-                score={89}
-                progress={62}
-                isVerified
-                isLead
-              />
-              <DealCard
-                name="AutoScale"
-                thesis="Generative UI for enterprise SaaS optimization."
-                stage="Pre-Seed"
-                location="New York, NY"
-                score={78}
-                progress={35}
-              />
-            </div>
+            {loading ? (
+              <div className="text-body-m text-text-tertiary py-16 text-center">
+                Loading live deal flow…
+              </div>
+            ) : projects.length === 0 ? (
+              <div className="text-body-m text-text-tertiary py-16 text-center">
+                No live projects match your filters yet. When a founder publishes a project, it
+                appears here in real time.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3 gap-6">
+                {projects.map((p) => (
+                  <DealCard key={p.id} project={p} />
+                ))}
+              </div>
+            )}
           </main>
         </div>
       </div>
@@ -140,9 +152,21 @@ function FilterSection({ title, children }: { title: string; children: React.Rea
   );
 }
 
-function FilterChip({ label, count, active }: { label: string; count: number; active?: boolean }) {
+function FilterChip({
+  label,
+  count,
+  active,
+  onClick,
+}: {
+  label: string;
+  count: number;
+  active?: boolean;
+  onClick?: () => void;
+}) {
   return (
     <button
+      type="button"
+      onClick={onClick}
       className={cn(
         'px-3 py-1.5 rounded-full text-caption font-medium border transition-all flex items-center gap-2',
         active
@@ -158,32 +182,46 @@ function FilterChip({ label, count, active }: { label: string; count: number; ac
   );
 }
 
-function DealCard({ name, thesis, stage, location, score, progress, isVerified, isLead }: any) {
+function fmtAmount(n: number, currency: string) {
+  try {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency,
+      maximumFractionDigits: 0,
+      notation: n >= 1_000_000 ? 'compact' : 'standard',
+    }).format(n);
+  } catch {
+    return `${n} ${currency}`;
+  }
+}
+
+function DealCard({ project }: { project: DiscoverProject }) {
+  const { title, description, stage, signal, progress, scored, company, target, currency } = project;
   return (
     <Card className="group flex flex-col p-6 h-full border border-border-default hover:border-accent-primary/20 transition-all">
       <div className="flex justify-between items-start mb-6">
         <div className="h-12 w-12 rounded-small bg-surface-muted flex items-center justify-center font-bold text-accent-primary text-h4">
-          {name[0]}
+          {title[0]?.toUpperCase() ?? '?'}
         </div>
         <div className="flex flex-col items-end gap-2">
-          <Badge
-            variant={score >= 80 ? 'strong' : score >= 60 ? 'medium' : 'low'}
-            className="py-0.5"
-          >
-            {score}/100
+          <Badge variant={signal >= 80 ? 'strong' : signal >= 60 ? 'medium' : 'low'} className="py-0.5">
+            {signal}/100
           </Badge>
-          <div className="flex gap-1.5">
-            {isVerified && <ShieldCheck className="h-4 w-4 text-accent-success" />}
-            {isLead && <CheckCircle2 className="h-4 w-4 text-accent-primary" />}
+          <div className="flex gap-1.5" title={scored ? 'AI-scored' : 'Derived signal — not yet scored'}>
+            {scored ? (
+              <ShieldCheck className="h-4 w-4 text-accent-success" />
+            ) : (
+              <CheckCircle2 className="h-4 w-4 text-text-tertiary" />
+            )}
           </div>
         </div>
       </div>
 
       <div className="flex-1 space-y-2">
         <h3 className="text-h4 font-bold text-text-primary group-hover:text-accent-primary transition-colors">
-          {name}
+          {title}
         </h3>
-        <p className="text-body-s text-text-secondary line-clamp-2 leading-relaxed">{thesis}</p>
+        <p className="text-body-s text-text-secondary line-clamp-3 leading-relaxed">{description}</p>
       </div>
 
       <div className="mt-6 space-y-4">
@@ -191,37 +229,34 @@ function DealCard({ name, thesis, stage, location, score, progress, isVerified, 
           <div className="flex items-center gap-1">
             <Zap className="h-3 w-3" /> {stage}
           </div>
-          <div className="flex items-center gap-1">
-            <MapPin className="h-3 w-3" /> {location}
-          </div>
+          {company && (
+            <div className="flex items-center gap-1">
+              <MapPin className="h-3 w-3" /> {company}
+            </div>
+          )}
         </div>
 
         <div className="space-y-1.5">
           <div className="flex justify-between text-caption font-bold">
             <span className="text-text-secondary uppercase">Raised</span>
-            <span className="text-text-primary">{progress}%</span>
+            <span className="text-text-primary">
+              {progress}% · {fmtAmount(target, currency)}
+            </span>
           </div>
           <div className="h-1.5 w-full bg-surface-muted rounded-full overflow-hidden">
-            <div
-              className="h-full bg-accent-primary rounded-full"
-              style={{ width: `${progress}%` }}
-            />
+            <div className="h-full bg-accent-primary rounded-full" style={{ width: `${progress}%` }} />
           </div>
-        </div>
-
-        <div className="bg-accent-primary/5 rounded-small p-3 border border-accent-primary/10">
-          <p className="text-[11px] text-accent-primary font-medium leading-relaxed">
-            AI Note: 2 qualified investors joined this week. Signal strength increased.
-          </p>
         </div>
 
         <div className="flex gap-2 pt-2">
           <Button size="sm" variant="secondary" className="flex-1">
             Track
           </Button>
-          <Button size="sm" className="flex-1">
-            Invest
-          </Button>
+          <a href={`/founders/${project.founderId ?? ''}`} className="flex-1">
+            <Button size="sm" className="w-full">
+              View
+            </Button>
+          </a>
         </div>
       </div>
     </Card>

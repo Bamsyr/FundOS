@@ -308,6 +308,91 @@ const findMatchingInvestors: EssentialTool = {
   },
 };
 
+const discoverProjects: EssentialTool = {
+  name: 'discoverProjects',
+  description:
+    'Discovers LIVE (ACTIVE) crowdfunding projects open for investment across the whole ' +
+    'platform, newest first. Use this to answer an investor asking for new opportunities, ' +
+    'deals in a sector, or what to invest in. Optionally pass `sectors` (or `query`) to match ' +
+    'an investor thesis by keyword. Returns each project\'s title, pitch, sector keywords, ' +
+    'funding target/progress and a 0-100 confidence signal.',
+  schema: z.object({
+    sectors: z.array(z.string()).optional(),
+    query: z.string().optional(),
+    limit: z.number().optional(),
+  }),
+  handler: async ({ sectors, query, limit }) => {
+    const prisma = await loadPrisma();
+    try {
+      if (!prisma) throw new Error('no db');
+      const campaigns = await prisma.campaign.findMany({
+        where: { status: 'ACTIVE' },
+        orderBy: { createdAt: 'desc' },
+        take: 40,
+        select: {
+          title: true,
+          description: true,
+          stage: true,
+          keywords: true,
+          targetAmount: true,
+          raisedAmount: true,
+          currency: true,
+          confidenceScore: true,
+          founder: { select: { companyName: true, credibilityScore: true } },
+        },
+      });
+
+      const wanted = (sectors ?? []).map((s: string) => s.toLowerCase()).filter(Boolean);
+      const q = (query ?? '').toLowerCase().trim();
+
+      let items = campaigns.map((c) => {
+        const target = num(c.targetAmount);
+        const raised = num(c.raisedAmount);
+        const cred = c.founder?.credibilityScore ?? 0;
+        const raw =
+          (0.5 * Math.max(0, Math.min(cred, 100))) / 100 +
+          0.3 * (Math.min(c.description.length, 400) / 400) +
+          0.2 * (Math.min((c.keywords ?? []).length, 8) / 8);
+        const signal =
+          c.confidenceScore != null
+            ? Math.round(c.confidenceScore)
+            : Math.max(30, Math.min(95, Math.round(raw * 100)));
+        return {
+          title: c.title,
+          pitch: c.description.slice(0, 240),
+          keywords: c.keywords ?? [],
+          stage: c.stage ?? 'Seed',
+          company: c.founder?.companyName ?? null,
+          target,
+          raisedPct: target > 0 ? Math.round((raised / target) * 100) : 0,
+          currency: c.currency,
+          signal,
+          scored: c.confidenceScore != null,
+        };
+      });
+
+      if (wanted.length > 0) {
+        items = items.filter((p) =>
+          p.keywords.some((k) => wanted.some((w: string) => k.toLowerCase().includes(w))),
+        );
+      }
+      if (q) {
+        items = items.filter(
+          (p) =>
+            p.title.toLowerCase().includes(q) ||
+            p.pitch.toLowerCase().includes(q) ||
+            p.keywords.some((k) => k.toLowerCase().includes(q)),
+        );
+      }
+      items.sort((a, b) => b.signal - a.signal);
+
+      return { source: 'db' as const, count: items.length, projects: items.slice(0, limit ?? 8) };
+    } catch {
+      return { source: 'fallback' as const, count: 0, projects: [] };
+    }
+  },
+};
+
 /** The full essential-tool set exposed to agents and external MCP clients. */
 export const essentialTools: EssentialTool[] = [
   getPortfolio,
@@ -317,6 +402,7 @@ export const essentialTools: EssentialTool[] = [
   getWalletStatusTool,
   getComplianceStatus,
   listProjects,
+  discoverProjects,
   findMatchingInvestors,
 ];
 

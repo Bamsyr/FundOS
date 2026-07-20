@@ -1,4 +1,4 @@
-import { createTool } from '@fundos/ai';
+import { createAgent, createTool, runAgent } from '@fundos/ai';
 /**
  * Founder Copilot — performs real crowdfunding actions from a prompt.
  *
@@ -42,6 +42,9 @@ export type CopilotChunk =
   | { type: 'tool_call'; tool: string; resource: FounderResource; label: string }
   | { type: 'tool_result'; tool: string }
   | { type: 'token'; content: string }
+  // Emitted right after a founder account is created — carries the freshly
+  // minted JWT so the web app can sign the founder in without a second step.
+  | { type: 'session'; token: string; founderId?: string; name?: string; email?: string }
   | { type: 'done' }
   | { type: 'error'; message: string };
 
@@ -619,11 +622,78 @@ const publishProject = createTool({
     try {
       if (!i.campaignId) return { ok: false, error: 'no project to publish' };
       const prisma = await db();
+      const before = await prisma.campaign.findUnique({
+        where: { id: i.campaignId },
+        select: {
+          status: true,
+          confidenceScore: true,
+          description: true,
+          keywords: true,
+          title: true,
+          slug: true,
+          founderId: true,
+          founder: { select: { credibilityScore: true } },
+        },
+      });
+      if (!before) return { ok: false, error: 'project not found' };
+
+      // #3 — give a newly published project an initial confidence signal so the
+      // investor deal flow never shows an empty score (derived from founder
+      // credibility + description richness + keyword breadth; 30–95).
+      let confidenceScore = before.confidenceScore;
+      if (confidenceScore == null) {
+        const cred = before.founder?.credibilityScore ?? 0;
+        const raw =
+          (0.5 * Math.max(0, Math.min(cred, 100))) / 100 +
+          0.3 * (Math.min(before.description.length, 400) / 400) +
+          0.2 * (Math.min((before.keywords ?? []).length, 8) / 8);
+        confidenceScore = Math.max(30, Math.min(95, Math.round(raw * 100)));
+      }
+
       const c = await prisma.campaign.update({
         where: { id: i.campaignId },
-        data: { status: 'ACTIVE' },
+        data: { status: 'ACTIVE', confidenceScore },
       });
-      return { ok: true, campaignId: c.id, status: c.status, slug: c.slug };
+
+      // #4 — on the transition to ACTIVE, signal the matching investors (those
+      // whose declared sectors overlap the project keywords). Non-fatal: a
+      // notification failure must not fail the publish.
+      let notifiedInvestors = 0;
+      if (before.status !== 'ACTIVE') {
+        try {
+          const { investors } = await findMatchingInvestors({ campaignId: c.id });
+          for (const inv of investors) {
+            await prisma.notification.create({
+              data: {
+                userId: inv.userId,
+                title: 'New project in your sector',
+                message: `${c.title} just went live — tags: ${(before.keywords ?? [])
+                  .slice(0, 5)
+                  .join(', ')}.`,
+                level: 'INFO',
+                channels: ['SSE', 'PUSH'],
+                metadata: {
+                  kind: 'project_published',
+                  campaignSlug: c.slug,
+                  founderId: c.founderId,
+                },
+              },
+            });
+            notifiedInvestors++;
+          }
+        } catch {
+          // ignore — publish already succeeded
+        }
+      }
+
+      return {
+        ok: true,
+        campaignId: c.id,
+        status: c.status,
+        slug: c.slug,
+        confidenceScore,
+        notifiedInvestors,
+      };
     } catch (e) {
       return { ok: false, error: (e as Error).message };
     }
@@ -1071,6 +1141,62 @@ const CAMPAIGN_TOOLS = [
 ];
 
 /**
+ * Model-written investor copy for a project — a compelling description and a
+ * short pitch line — produced by the configured LLM (open-source via Ollama,
+ * or Claude/Gemini). Gated by `AGENT_USE_LLM=1`; returns `null` when the LLM is
+ * off or errors, so the caller falls back to the deterministic templates.
+ */
+async function llmProjectCopy(
+  p: FounderParams,
+  message?: string,
+): Promise<{ title?: string; description: string; pitch: string } | null> {
+  if (process.env.AGENT_USE_LLM !== '1') return null;
+  const facts = [
+    p.title && `Name: ${p.title}`,
+    p.sector && `Sector: ${p.sector}`,
+    p.stage && `Stage: ${p.stage}`,
+    p.targetAmount && `Raising: €${p.targetAmount}`,
+    p.companyName && `Company: ${p.companyName}`,
+    p.description && `Founder's notes: ${p.description}`,
+    message?.trim() && `Founder's own words: "${message.trim().slice(0, 600)}"`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+  if (!facts) return null;
+  try {
+    const agent = createAgent({
+      name: 'founder-copywriter',
+      system:
+        "You write investor-facing copy for ONE founder's crowdfunding project. Describe " +
+        'THE FOUNDER\'S PROJECT itself — never the crowdfunding platform. Ground every claim ' +
+        'strictly in the facts given; do not invent metrics, dates, or features. Return STRICT ' +
+        'JSON only, no markdown fences: {"title": "...", "description": "...", "pitch": "..."}. ' +
+        '"title" = a short product name (2-4 words) — reuse the founder\'s name if given; ' +
+        '"description" = 2-4 concrete sentences (what it is, who it serves, why now); ' +
+        '"pitch" = one punchy sentence to open the round.',
+      tools: [],
+      config: { temperature: 0.5, maxOutputTokens: 320 },
+    });
+    const res = await runAgent(agent, `Write the copy for this project.\n${facts}`);
+    const raw = (res.text ?? '').trim();
+    const match = raw.match(/\{[\s\S]*\}/);
+    if (!match) return null;
+    const parsed = JSON.parse(match[0]) as {
+      title?: unknown;
+      description?: unknown;
+      pitch?: unknown;
+    };
+    const description = typeof parsed.description === 'string' ? parsed.description.trim() : '';
+    const pitch = typeof parsed.pitch === 'string' ? parsed.pitch.trim() : '';
+    const title = typeof parsed.title === 'string' ? parsed.title.trim() : '';
+    if (description.length < 20) return null;
+    return { ...(title ? { title } : {}), description, pitch: pitch || description };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Phase 1 — PROPOSE. Builds the plan + generated content. **No DB writes.**
  * (Reads are allowed to prefill edits, e.g. the founder's latest project.)
  */
@@ -1087,6 +1213,14 @@ export async function buildPlan(
   const steps = opts.steps ?? planFounder(message, Boolean(opts.founderId));
   const willCreateProject = steps.includes('createProject');
   const actions: PlannedAction[] = [];
+
+  // Let the model write the investor-facing copy once, reused by the project and
+  // pitch-update steps. Falls back to the deterministic templates when the LLM
+  // is off or errors (llmProjectCopy returns null).
+  const llmCopy =
+    willCreateProject || steps.includes('addProjectUpdate')
+      ? await llmProjectCopy(p, message)
+      : null;
 
   // Prefill edits from the founder's most recent project when relevant.
   // biome-ignore lint/suspicious/noExplicitAny: prisma row
@@ -1135,9 +1269,12 @@ export async function buildPlan(
         editable: ['email', 'firstName', 'lastName', 'companyName'],
       });
     } else if (step === 'createProject') {
-      const title = p.title ?? 'Untitled Project';
+      const title = p.title ?? llmCopy?.title ?? 'Untitled Project';
       const stage = p.stage ?? 'Seed';
-      const description = p.description ?? `${title}${p.sector ? ` — a ${p.sector} venture` : ''}.`;
+      const description =
+        llmCopy?.description ??
+        p.description ??
+        `${title}${p.sector ? ` — a ${p.sector} venture` : ''}.`;
       const targetAmount = p.targetAmount ?? 100000;
       const keywords = extractKeywordsFromText(
         description,
@@ -1214,7 +1351,9 @@ export async function buildPlan(
         editable: [],
       });
     } else if (step === 'addProjectUpdate') {
-      const pitch = `🚀 ${p.title ?? current?.title ?? 'Your project'} is raising ${p.targetAmount ? eur(p.targetAmount) : 'its round'} at ${p.stage ?? 'Seed'} to scale a category-defining ${p.sector ?? 'technology'} solution. Strong early traction, a focused team, and a clear path to market make this a high-conviction opportunity.`;
+      const pitch =
+        llmCopy?.pitch ??
+        `🚀 ${p.title ?? current?.title ?? 'Your project'} is raising ${p.targetAmount ? eur(p.targetAmount) : 'its round'} at ${p.stage ?? 'Seed'} to scale a category-defining ${p.sector ?? 'technology'} solution. Strong early traction, a focused team, and a clear path to market make this a high-conviction opportunity.`;
       actions.push({
         id: 'update',
         tool: 'addProjectUpdate',
@@ -1376,7 +1515,17 @@ export async function* applyPlan(
       const out: any = await tool.handler(input, { logger: console });
       if (out?.founderId) ctx.founderId = out.founderId;
       if (out?.campaignId) ctx.campaignId = out.campaignId;
-      if (out?.token) ctx.token = out.token;
+      if (out?.token) {
+        // Fresh account → surface the session token so the web can auto sign-in.
+        ctx.token = out.token;
+        yield {
+          type: 'session',
+          token: out.token,
+          founderId: out.founderId,
+          name: out.name,
+          email: action.fields?.email,
+        };
+      }
       lines.push(summaryLine(action, out));
 
       if (pace) await sleep(380 * pace + Math.random() * 220 * pace);

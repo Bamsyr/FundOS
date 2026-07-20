@@ -14,6 +14,8 @@ const ENV_KEYS = [
   'CLAUDE_MODEL',
   'ANTHROPIC_MODEL',
   'GEMINI_MODEL',
+  'OLLAMA_BASE_URL',
+  'OLLAMA_MODEL',
 ];
 let saved: Record<string, string | undefined>;
 
@@ -47,12 +49,24 @@ describe('resolveProvider — Claude or Gemini', () => {
   it('infers from the model id prefix', () => {
     expect(resolveProvider({ model: 'claude-opus-4-8' })).toBe('claude');
     expect(resolveProvider({ model: 'gemini-2.0-flash-001' })).toBe('gemini');
+    expect(resolveProvider({ model: 'qwen2.5:7b' })).toBe('ollama');
+    expect(resolveProvider({ model: 'llama3.1:8b' })).toBe('ollama');
   });
 
-  it('defaults to Claude when ANTHROPIC_API_KEY is present, else Gemini', () => {
+  it('honors LLM_PROVIDER=ollama (incl. aliases)', () => {
+    process.env.LLM_PROVIDER = 'ollama';
+    expect(resolveProvider()).toBe('ollama');
+    process.env.LLM_PROVIDER = 'open-source';
+    expect(resolveProvider()).toBe('ollama');
+  });
+
+  it('defaults to Claude → Ollama (when OLLAMA_* set) → Gemini', () => {
     process.env.ANTHROPIC_API_KEY = 'sk-test';
     expect(resolveProvider()).toBe('claude');
     delete process.env.ANTHROPIC_API_KEY;
+    process.env.OLLAMA_MODEL = 'qwen2.5:7b';
+    expect(resolveProvider()).toBe('ollama');
+    delete process.env.OLLAMA_MODEL;
     expect(resolveProvider()).toBe('gemini');
   });
 });
@@ -61,8 +75,11 @@ describe('defaultModelFor', () => {
   it('returns the provider default model, honoring env overrides', () => {
     expect(defaultModelFor('claude')).toBe('claude-opus-4-8');
     expect(defaultModelFor('gemini')).toBe('gemini-2.0-flash-001');
+    expect(defaultModelFor('ollama')).toBe('qwen2.5:7b');
     process.env.CLAUDE_MODEL = 'claude-sonnet-4-6';
     expect(defaultModelFor('claude')).toBe('claude-sonnet-4-6');
+    process.env.OLLAMA_MODEL = 'llama3.1:8b';
+    expect(defaultModelFor('ollama')).toBe('llama3.1:8b');
   });
 });
 

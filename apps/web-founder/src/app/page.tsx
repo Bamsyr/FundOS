@@ -40,8 +40,13 @@ const EXAMPLES = [
   'List my projects with their status and funding.',
 ];
 
-/** Read an NDJSON CopilotChunk stream, calling onToken for each token chunk. */
-async function readStream(res: Response, onToken: (t: string) => void): Promise<void> {
+/** Read an NDJSON CopilotChunk stream: onToken for tokens, onSession when a
+ *  founder account was just created (carries the JWT for auto sign-in). */
+async function readStream(
+  res: Response,
+  onToken: (t: string) => void,
+  onSession?: (s: { token: string }) => void,
+): Promise<void> {
   if (!res.body) return;
   const reader = res.body.getReader();
   const dec = new TextDecoder();
@@ -59,6 +64,7 @@ async function readStream(res: Response, onToken: (t: string) => void): Promise<
       try {
         const c = JSON.parse(line);
         if (c.type === 'token') onToken(c.content);
+        else if (c.type === 'session' && c.token) onSession?.(c);
         else if (c.type === 'error') onToken(`\n⚠️ ${c.message}`);
       } catch {
         /* ignore malformed line */
@@ -110,6 +116,7 @@ export default function CopilotPage() {
     setApplying(true);
     setLog('');
     let text = '';
+    let sessionToken = '';
     try {
       const res = await fetch('/api/founder/apply', {
         method: 'POST',
@@ -119,15 +126,44 @@ export default function CopilotPage() {
       if (!res.ok) {
         setLog('⚠️ Apply failed — is the founder agent running on port 8090?');
       } else {
-        await readStream(res, (t) => {
-          text += t;
-          setLog(text);
-        });
+        await readStream(
+          res,
+          (t) => {
+            text += t;
+            setLog(text);
+          },
+          (s) => {
+            sessionToken = s.token;
+          },
+        );
       }
     } catch {
       setLog('⚠️ Network error.');
     }
     setApplying(false);
+
+    // Account just created → sign the founder in (set the session cookie) and
+    // send them to their projects, no manual step.
+    if (sessionToken) {
+      try {
+        await fetch('/api/auth/session', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ token: sessionToken }),
+        });
+      } catch {
+        /* non-fatal: they can still sign in manually */
+      }
+    }
+    const madeProject = actions.some((a) =>
+      ['createProject', 'publishProject', 'editProject'].includes(a.tool),
+    );
+    if (sessionToken || madeProject) {
+      setLog(`${text}\n\n➡️ Signing you in and opening your projects…`);
+      setTimeout(() => {
+        window.location.href = '/projects';
+      }, 1500);
+    }
   }
 
   async function onOneShot() {
@@ -160,8 +196,8 @@ export default function CopilotPage() {
           Founder <span className="text-gradient">Copilot</span>
         </h1>
         <p className="text-body-l text-text-secondary mt-2">
-          Tell the agent what you want — create a project, publish it, post updates, tag keywords, or
-          share with matching investors. It proposes the actions;{' '}
+          Tell the agent what you want — create a project, publish it, post updates, tag keywords,
+          or share with matching investors. It proposes the actions;{' '}
           <strong>you review & confirm</strong> before anything is saved.
         </p>
       </header>
@@ -206,7 +242,11 @@ export default function CopilotPage() {
         </div>
         <div className="flex items-center gap-3">
           <Button size="md" onClick={onPlan} disabled={planning || applying || !prompt.trim()}>
-            {planning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
+            {planning ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Wand2 className="h-4 w-4" />
+            )}
             Plan & review
           </Button>
           <Button
@@ -281,7 +321,11 @@ export default function CopilotPage() {
           ))}
           <div className="flex items-center gap-3">
             <Button size="md" onClick={onApply} disabled={applying}>
-              {applying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              {applying ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Send className="h-4 w-4" />
+              )}
               Confirm & run
             </Button>
             <Button variant="ghost" size="md" onClick={() => setActions([])} disabled={applying}>

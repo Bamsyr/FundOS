@@ -20,9 +20,14 @@ export function llmEnabled(): boolean {
   const provider = (process.env.LLM_PROVIDER ?? '').toLowerCase();
   const hasClaude = !!process.env.ANTHROPIC_API_KEY;
   const hasGemini = !!process.env.GOOGLE_CLOUD_PROJECT;
+  // Ollama (or any OpenAI-compatible open-source endpoint) needs no cloud
+  // credential — a reachable base URL / model is enough. Default local Ollama
+  // is assumed when the provider is selected explicitly.
+  const hasOllama = true;
   if (provider === 'claude' || provider === 'anthropic') return hasClaude;
   if (provider === 'gemini' || provider === 'google' || provider === 'vertex') return hasGemini;
-  return hasClaude || hasGemini;
+  if (provider === 'ollama' || provider === 'oss' || provider === 'open-source') return hasOllama;
+  return hasClaude || hasGemini || !!process.env.OLLAMA_BASE_URL || !!process.env.OLLAMA_MODEL;
 }
 
 export function createEssentialAgent(opts: {
